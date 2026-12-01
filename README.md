@@ -68,7 +68,7 @@ C3 usa la skill de OTRO tipo de documento. Se mide cumplimiento; no es el contro
 
 Stub determinista: 0/15 → 15/15; Codex: 10/30 → 19/30. En esta grabación Codex sale peor que el writer determinista con lección. El stub tiene el arreglo codificado; esta comparación no prueba calidad general de un modelo.
 
-B+ con revisor estricto: 19/30; con revisor tolerante: 30/30. El tolerante mejora la tasa. De los fallos B+ estrictos, 11 son falso negativo del checker y 0 siguen como fallo del modelo. La etiqueta «falso negativo del checker» es automática: «falla el estricto y pasa el tolerante»; no es una revisión humana independiente. Carlos revisó los 11 casos B+ el 2026-11-10 y coincidió en lo general; eso no convierte la etiqueta en un dictamen editorial ni demuestra calidad general.
+B+ con revisor estricto: 19/30; con revisor tolerante: 30/30. El tolerante mejora la tasa. De los fallos B+ estrictos, 11 son falso negativo del checker y 0 siguen como fallo del modelo. La etiqueta «falso negativo del checker» es automática: «falla el estricto y pasa el tolerante»; no es una revisión humana independiente. El revisor L4 revisó los 11 casos B+ el 2026-11-10 y coincidió en lo general; eso no convierte la etiqueta en un dictamen editorial ni demuestra calidad general.
 
 | Tipo | B- estricto | B- tolerante | B+ estricto | B+ tolerante | C3 estricto | C3 tolerante |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ B+ con revisor estricto: 19/30; con revisor tolerante: 30/30. El tolerante mejor
 
 Revisor estricto (primario): en ficha_tecnica, B+ sale peor que B-: 1/6 → 0/6. El checker es un regex; estos números no identifican la causa.
 
-Los fallos que persisten con el tolerante son las propuestas técnicas B− y una propuesta técnica C3: faltan referencias junto a las cifras. Cada fallo estricto está clasificado en el JSON y en la evaluación completa. «Fallo del modelo» indica que el fallo persiste con el tolerante. Son etiquetas automáticas, no dictámenes editoriales; la revisión de Carlos de los 11 casos B+ el 2026-11-10 coincidió en lo general y no demuestra calidad general.
+Los fallos que persisten con el tolerante son las propuestas técnicas B− y una propuesta técnica C3: faltan referencias junto a las cifras. Cada fallo estricto está clasificado en el JSON y en la evaluación completa. «Fallo del modelo» indica que el fallo persiste con el tolerante. Son etiquetas automáticas, no dictámenes editoriales; la revisión L4 de los 11 casos B+ el 2026-11-10 coincidió en lo general y no demuestra calidad general.
 
 Muestra pequeña: una versión del CLI, un día y un operador. Generación no determinista; las repeticiones de una misma nota no son del todo independientes. El checker es un regex y no mide calidad editorial general.
 
@@ -129,7 +129,7 @@ Las notas sintéticas y el stub los escribimos nosotros; las salidas grabadas la
 4. ¿Quince casos te alcanzan para creerle a un modelo, o solo al mecanismo?
 5. ¿Qué faltaría para que esto te sirviera en una operación de verdad?
 
-Se responde con el issue [Feedback de experto](.github/ISSUE_TEMPLATE/feedback-experto.yml). Discussions queda **próximamente**: lo habilita Carlos. Cómo escribir, y qué no enviar: [CONTRIBUTING.md](CONTRIBUTING.md).
+Se responde mediante un issue con la plantilla [Feedback de experto](.github/ISSUE_TEMPLATE/feedback-experto.yml) (Discussions permanece cerrado; el canal activo son los Issues). Cómo escribir, y qué no enviar: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Arquitectura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
