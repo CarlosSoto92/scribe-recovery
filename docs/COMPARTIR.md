@@ -74,7 +74,7 @@ Si citas una cifra, di de qué revisor es (estricto o tolerante), que el caso es
 
 Lo más útil es una crítica concreta: un archivo, una línea, un ejemplo.
 
-1. Abre un issue con la plantilla [**Feedback de experto**](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/new?template=feedback-experto.yml).
+1. Comenta en el [post de LinkedIn sobre este experimento](https://www.linkedin.com/feed/update/urn:li:activity:7534205241161060352/).
 2. Puedes empezar por estas preguntas, que son donde más nos sirve tu mirada:
    - ¿La regla que medimos es una corrección que repetirías en un documento real?
    - ¿El revisor castiga paráfrasis que a ti te parecerían bien?
@@ -83,7 +83,7 @@ Lo más útil es una crítica concreta: un archivo, una línea, un ejemplo.
    - ¿Qué faltaría para que esto sirviera en una operación de verdad?
 3. No envíes datos de clientes, documentos reales, correos, teléfonos, llaves ni material interno. Detalle en [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-Discussions queda **próximamente**: lo habilita el autor.
+Los Issues del repo están desactivados: el experimento terminó y el repo queda como registro.
 
 ## Origen
 

@@ -1,6 +1,6 @@
 # Cómo contribuir
 
-El canal es un issue con la plantilla **Feedback de experto**. Discussions queda pendiente: lo habilita Carlos cuando lo decida.
+El canal son los comentarios del [post de LinkedIn sobre este experimento](https://www.linkedin.com/feed/update/urn:li:activity:7534205241161060352/). Los Issues del repo están desactivados porque el experimento terminó y el repo queda como registro. Los comentarios son públicos: aplica lo de «Qué no envíes».
 
 ## Qué nos sirve
 
