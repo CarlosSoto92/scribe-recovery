@@ -2,7 +2,7 @@
 
 Página corta para quien quiera hablar de este experimento sin inflarlo. Todo lo de aquí sale de [`NOTA_EXPERIMENTO.md`](NOTA_EXPERIMENTO.md) y [`EVAL.md`](EVAL.md); si algo no coincide, mandan esos archivos.
 
-> **Aviso de madurez:** es un experimento de hackathon, construido en un día y medio. Es una nota de laboratorio, no un paper.
+> **Aviso de madurez:** es un experimento de hackathon: se construyó en 7 horas de trabajo el día del evento (de 11:00 a 18:00) y las corridas de Codex se grabaron al día siguiente. Es una nota de laboratorio, no un paper.
 >
 > **Estado:** experimento terminado (nov 2026). No habrá corridas nuevas en este repo; las cifras de esta página son las finales.
 

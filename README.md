@@ -28,15 +28,15 @@ La empresa, los clientes y las cifras son inventados. En cada hoja dice FICTICIA
 
 ## RSI, traducido
 
-En los laboratorios de IA, *recursive self-improvement* (RSI) es una IA que mejora a partir de sus propios errores. Los grandes laboratorios trabajan eso en otra liga.
+*Recursive self-improvement* (RSI) es una IA que mejora a partir de sus propios errores. Laboratorios de frontera como Anthropic, OpenAI y Google DeepMind la estudian, en otra liga.
 
 El reto del RSI Hackathon de Kavak, OpenAI y Primero AI fue más aterrizado: mostrar, usando solo Codex, cómo se vería un pedacito de eso en un negocio como el de Kavak.
 
-En una empresa, RSI se traduce así: que un error ya corregido no se repita. Este repo lo prueba con una sola idea, «Corrige una vez».
+En tu día a día, RSI se traduce así: que lo que ya le corregiste a la IA no se vuelva a repetir. Este repo lo prueba con una sola idea, «Corrige una vez».
 
 ## El arnés
 
-En el hackathon nos dividimos. Carlos le enseñó el modo plan de Codex a su mentoreado y lo dejó trabajar con esa herramienta. Carlos se puso a construir el arnés: lo que se arma alrededor del modelo. En inglés le dicen *harness*. Este repo es ese arnés, y el modelo no se reentrena.
+En el hackathon el equipo se dividió en dos. Una parte trabajó con las herramientas de Codex: modo plan, modo objetivo, MCP y más. Carlos construyó el arnés: lo que se arma alrededor del modelo. En inglés le dicen *harness*. Este repo es ese arnés, y lo fuimos avanzando durante el hackathon. El modelo se quedó igual; lo que mejoró fue todo lo que lo rodea.
 
 | Pieza del arnés | Dónde vive en este repo |
 | --- | --- |
@@ -108,6 +108,18 @@ Muestra pequeña: una versión del CLI, un día y un operador. Generación no de
 Esos 15 son las semanas 2, 3 y 4 de cada tipo. La semana 1 no entra: ahí nació la lección. 15 mejoran y 0 empeoran.
 
 El detalle está en [docs/EVAL.md](docs/EVAL.md). Los límites, en [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Siguientes pasos
+
+Lo que proponemos, a partir de lo que aprendimos. El detalle y las referencias están en [docs/SIGUIENTES_PASOS.md](docs/SIGUIENTES_PASOS.md).
+
+1. Probarlo con más modelos, además de Codex.
+2. Medir con personas, además de los checkers regex.
+3. Aprobaciones de personas reales y datos más parecidos a los de una empresa.
+4. Cuando haya muchas lecciones, recuperar la correcta para cada documento (RAG).
+5. Preregistrar hipótesis, criterios y análisis antes de correr.
+
+Este repo queda como registro; esos pasos irían en un experimento nuevo.
 
 ## Para expertos
 
