@@ -28,15 +28,15 @@ La empresa, los clientes y las cifras son inventados. En cada hoja dice FICTICIA
 
 ## RSI, traducido
 
-En los laboratorios de IA, *recursive self-improvement* (RSI) es una IA que mejora a partir de sus propios errores. Los grandes laboratorios trabajan eso en otra liga.
+*Recursive self-improvement* (RSI) es una IA que mejora a partir de sus propios errores. Laboratorios de frontera como Anthropic, OpenAI y Google DeepMind la estudian, en otra liga.
 
 El reto del RSI Hackathon de Kavak, OpenAI y Primero AI fue más aterrizado: mostrar, usando solo Codex, cómo se vería un pedacito de eso en un negocio como el de Kavak.
 
-En una empresa, RSI se traduce así: que un error ya corregido no se repita. Este repo lo prueba con una sola idea, «Corrige una vez».
+En tu día a día, RSI se traduce así: que lo que ya le corregiste a la IA no se vuelva a repetir. Este repo lo prueba con una sola idea, «Corrige una vez».
 
 ## El arnés
 
-En el hackathon nos dividimos. Carlos le enseñó el modo plan de Codex a su mentoreado y lo dejó trabajar con esa herramienta. Carlos se puso a construir el arnés: lo que se arma alrededor del modelo. En inglés le dicen *harness*. Este repo es ese arnés, y el modelo no se reentrena.
+En el hackathon el equipo se dividió en dos. Una parte trabajó con las herramientas de Codex: modo plan, modo objetivo, MCP y más. Carlos construyó el arnés: lo que se arma alrededor del modelo. En inglés le dicen *harness*. Este repo es ese arnés, y lo fuimos avanzando durante el hackathon. El modelo se quedó igual; lo que mejoró fue todo lo que lo rodea.
 
 | Pieza del arnés | Dónde vive en este repo |
 | --- | --- |
