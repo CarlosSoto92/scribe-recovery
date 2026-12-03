@@ -93,7 +93,7 @@ CAUSAS / RESPONSABLE / SIGUIENTE ACCIÓN:
 
 ## STOP conocidos y evidencia de procedencia
 
-- [Colisión de dos terminales, Issue #2](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/2#issuecomment-6749931717): cambios externos y staging inesperado → STOP.
+- Colisión de dos terminales, Issue #2 (archivado): cambios externos y staging inesperado → STOP.
 - [Nuevo STOP por ownership, PR #4](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6750965186): una sesión anterior quedó en rama distinta y detectó proceso adicional → no tomó propiedad.
 - [Recuperación: RETURN con codex exec y worktree](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6751776707): Grok documentó escritor único y push fuera del sandbox; evidencia operativa del caso, **no receta válida universal**.
 

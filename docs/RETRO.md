@@ -14,7 +14,7 @@ Probar que un agente puede **aprender de una corrección humana** sin reentrenar
 | Entrega | Evidencia |
 | --- | --- |
 | Gobierno del squad + protocolo | [PR #1](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/1) |
-| Misión 1 · demo CSV V1→Scribe→V2 | [PR #4](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4) · Issue [#2](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/2) |
+| Misión 1 · demo CSV V1→Scribe→V2 | [PR #4](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4) · Issue #2 (archivado) |
 | Loop editorial + gate humano (M2a–c) | [PR #9](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/9) |
 | Codex writer con lección como skill (N=1) | [PR #11](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/11) |
 | Mini web local + P0 UX | [PR #12](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/12) |
@@ -31,7 +31,7 @@ Suite al cierre documental: **87 tests OK** (`python3 -m unittest discover -s ex
 - **Producto editorial interno, prompts y fuentes privadas**: fuera de la frontera de IP del repo público.
 - **Publicación automática a LinkedIn** — nunca; la persona publica.
 - **Docs MCP conectado** — documentado como POR_VALIDAR; T2 HOLD.
-- **UX-05…UX-10** — abiertos como roadmap `post-hackathon` ([#15](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/15)–[#20](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/20)).
+- **UX-05…UX-10** — abiertos como roadmap `post-hackathon` (#15–#20, issues archivados).
 - **Estandarizar el playbook multi-repo** — decisión L4 / lab privado; no es estándar de marca interna en este público.
 
 ## 4. Qué se rompió / improvisó
@@ -58,7 +58,7 @@ Suite al cierre documental: **87 tests OK** (`python3 -m unittest discover -s ex
 
 ## 7. Siguiente
 
-- Roadmap UX [#15](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/15)–[#20](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/20) cuando LT01 esté disponible.
+- Roadmap UX #15–#20 (issues archivados) cuando LT01 esté disponible.
 - Superficie privada para la integración editorial interna si Carlos lo decide (no en este repo).
 - Medir arranques reales del playbook antes de promoverlo a otro destino.
 

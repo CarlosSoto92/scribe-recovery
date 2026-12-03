@@ -165,7 +165,7 @@ Las notas sintéticas y el stub los escribimos nosotros; las salidas grabadas la
 5. ¿Quince casos te alcanzan para creerle a un modelo, o solo al mecanismo?
 6. ¿Qué faltaría para que esto te sirviera en una operación de verdad?
 
-Se responde mediante un issue con la plantilla [Feedback de experto](.github/ISSUE_TEMPLATE/feedback-experto.yml) (Discussions permanece cerrado; el canal activo son los Issues). Cómo escribir, y qué no enviar: [CONTRIBUTING.md](CONTRIBUTING.md).
+Se responde en los comentarios del [post de LinkedIn sobre este experimento](https://www.linkedin.com/feed/update/urn:li:activity:7534205241161060352/). Los Issues del repo están desactivados: el experimento terminó y el repo queda como registro. Cómo escribir, y qué no enviar: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Arquitectura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

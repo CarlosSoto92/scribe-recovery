@@ -59,12 +59,12 @@ Cualquier agente que no tenga OWNER o LOCKED_PATHS claros entra **T0 read-only**
 
 | Caso | Dato del experimento | Decisión reutilizable |
 | --- | --- | --- |
-| Doble terminal compartiendo checkout | [Issue #2 STOP](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/2#issuecomment-6749931717) | Una sola sesión escritora por superficie; checkout no se comparte |
+| Doble terminal compartiendo checkout | Issue #2 STOP (archivado) | Una sola sesión escritora por superficie; checkout no se comparte |
 | Sesión A se encontró con rama docs y segundo proceso | [PR #4 STOP](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6750965186) | No recuperar por `reset --hard`, `clean` o cambio de rama mientras no se identifique ownership |
 | Recuperación con Grok + codex exec | [RETURN_DELTA #4](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6751776707) | Separar operación Git externa al sandbox, controlar una rama y un worktree |
 | Revisión independiente útil | [REVIEW Cursor #4](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6751959019) | Nuevos tests deben FALLAR sobre el código viejo y PASAR en el nuevo cuando sea aplicable |
 | 16 vs «21» tests | [REVIEW inicial](https://github.com/CarlosSoto92/scribe-recovery-openai/pull/4#issuecomment-6750694423) | No sumar métodos y `subTest` ni reconstruir un contador por memoria; verificar suite en commit |
-| Producto Scribe/Recovery | [Issue #7](https://github.com/CarlosSoto92/scribe-recovery-openai/issues/7) | No confundir ledger de demostración con eventos de Codex ni afirmar que una corrida equivale a aprendizaje general |
+| Producto Scribe/Recovery | Issue #7 (archivado) | No confundir ledger de demostración con eventos de Codex ni afirmar que una corrida equivale a aprendizaje general |
 
 ## Codex CLI: aprender de un caso, no fijar dogmas
 
