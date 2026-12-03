@@ -109,6 +109,18 @@ Esos 15 son las semanas 2, 3 y 4 de cada tipo. La semana 1 no entra: ahí nació
 
 El detalle está en [docs/EVAL.md](docs/EVAL.md). Los límites, en [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
+## Siguientes pasos
+
+Lo que proponemos, a partir de lo que aprendimos. El detalle y las referencias están en [docs/SIGUIENTES_PASOS.md](docs/SIGUIENTES_PASOS.md).
+
+1. Probarlo con más modelos, además de Codex.
+2. Medir con personas, además de los checkers regex.
+3. Aprobaciones de personas reales y datos más parecidos a los de una empresa.
+4. Cuando haya muchas lecciones, recuperar la correcta para cada documento (RAG).
+5. Preregistrar hipótesis, criterios y análisis antes de correr.
+
+Este repo queda como registro; esos pasos irían en un experimento nuevo.
+
 ## Para expertos
 
 Una lección tiene versión, estado y alcance. El alcance nuevo (`lesson.v2`) es el **tipo de documento**, no una nota concreta. La de la semana 1 vale para las semanas siguientes del mismo tipo, y no para otro tipo. `lesson.v1` sigue igual.

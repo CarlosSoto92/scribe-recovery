@@ -1,4 +1,4 @@
-> **Aviso de madurez:** este es un experimento de hackathon, construido en un día y medio. Hay que leerlo como una nota de laboratorio, no como un paper maduro.
+> **Aviso de madurez:** este es un experimento de hackathon: se construyó en 7 horas de trabajo el día del evento (de 11:00 a 18:00) y las corridas de Codex se grabaron al día siguiente. Hay que leerlo como una nota de laboratorio, no como un paper maduro.
 
 En una empresa, corregir el mismo detalle en cada documento consume tiempo y atención.  
 La idea de «corrige una vez» es guardar una corrección aprobada y usarla en documentos nuevos del mismo tipo.  
