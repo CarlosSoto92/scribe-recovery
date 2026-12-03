@@ -12,6 +12,8 @@ MIT · [demo](docs/corrige/index.html) · [cómo probarlo](#para-expertos)
 
 ## En 30 segundos
 
+¿Cuál es el error que le corriges a la IA una y otra vez?
+
 Cada semana el mismo documento sale con el mismo error. Alguien lo corrige a mano. A la semana siguiente, otra vez.
 
 Scribe guarda esa corrección como una lección. Recovery solo la usa si una persona la aprueba. El documento siguiente, del mismo tipo, ya sale con el arreglo. No hace falta reentrenar.
@@ -24,6 +26,25 @@ Tú decides qué aprende la IA. Puedes aprobar la lección y puedes retirarla.
 
 La empresa, los clientes y las cifras son inventados. En cada hoja dice FICTICIA.
 
+## RSI, traducido
+
+En los laboratorios de IA, *recursive self-improvement* (RSI) es una IA que mejora a partir de sus propios errores. Los grandes laboratorios trabajan eso en otra liga.
+
+El reto del RSI Hackathon de Kavak, OpenAI y Primero AI fue más aterrizado: mostrar, usando solo Codex, cómo se vería un pedacito de eso en un negocio como el de Kavak.
+
+En una empresa, RSI se traduce así: que un error ya corregido no se repita. Este repo lo prueba con una sola idea, «Corrige una vez».
+
+## El arnés
+
+En el hackathon nos dividimos. Carlos le enseñó el modo plan de Codex a su mentoreado y lo dejó trabajar con esa herramienta. Carlos se puso a construir el arnés: lo que se arma alrededor del modelo. En inglés le dicen *harness*. Este repo es ese arnés, y el modelo no se reentrena.
+
+| Pieza del arnés | Dónde vive en este repo |
+| --- | --- |
+| Instrucciones | [AGENTS.md](AGENTS.md), los asientos de [docs/SQUAD.md](docs/SQUAD.md) y los [playbooks](docs/playbooks/README.md) |
+| Herramientas | Los scripts de [experiments/](experiments/README.md): evaluar, grabar las corridas de Codex y exportar la demo |
+| Memoria | Las lecciones: cada corrección aprobada queda en un registro que solo se agrega ([arquitectura](docs/ARCHITECTURE.md)) |
+| Revisiones | Una persona aprueba o retira cada lección, los checkers miden cada documento y otro agente revisó el código y encontró fallas reales ([retrospectiva](docs/RETRO.md)) |
+
 ## La historia, en un cartel
 
 Una corrección aprobada, el experimento y sus límites, explicados para tu negocio.
@@ -33,15 +54,7 @@ Una corrección aprobada, el experimento y sus límites, explicados para tu nego
 
 Lo que se mide es si el documento trae lo que la casa pidió (una vigencia, una referencia, un folio). No es una nota de “qué tan bien escribe”.
 
-Estos números son del **writer de demostración (determinista)**: el fallo y el arreglo están escritos a propósito, para ver el mecanismo. No son de un modelo.
-
-| | Sin lección | Con lección |
-| --- | --- | --- |
-| Documentos que cumplen, de 15 casos nuevos | 0/15 | 15/15 |
-| Porcentaje | 0.0 % | 100.0 % |
-| Intervalo de Wilson 95 % | 0.0 % – 20.4 % | 79.6 % – 100.0 % |
-
-Esos 15 son las semanas 2, 3 y 4 de cada tipo. La semana 1 no entra: ahí nació la lección. 15 mejoran y 0 empeoran.
+**El resultado primario es el de Codex con el revisor estricto.** En la propuesta técnica, la regla era citar la ficha junto a cada cifra: sin la lección la cumplieron 0/6 documentos y con la lección aprobada, 5/6. En todas las corridas, el cumplimiento pasó de 10/30 (33.3 %) a 19/30 (63.3 %). La empresa es ficticia y hay un solo modelo.
 
 **Codex (codex-cli 0.167, suscripción ChatGPT)**: N = 65 corridas (30 B−, 30 B+ y 5 C3). Cada repetición cuenta como un ensayo; se empareja por (doc_type, case, rep).
 
@@ -84,6 +97,16 @@ Los fallos que persisten con el tolerante son las propuestas técnicas B− y un
 
 Muestra pequeña: una versión del CLI, un día y un operador. Generación no determinista; las repeticiones de una misma nota no son del todo independientes. El checker es un regex y no mide calidad editorial general.
 
+**Demostración del mecanismo, sin modelo.** Estos números son del **writer de demostración (determinista)**: el fallo y el arreglo están escritos a propósito, para ver el mecanismo. No son de un modelo.
+
+| | Sin lección | Con lección |
+| --- | --- | --- |
+| Documentos que cumplen, de 15 casos nuevos | 0/15 | 15/15 |
+| Porcentaje | 0.0 % | 100.0 % |
+| Intervalo de Wilson 95 % | 0.0 % – 20.4 % | 79.6 % – 100.0 % |
+
+Esos 15 son las semanas 2, 3 y 4 de cada tipo. La semana 1 no entra: ahí nació la lección. 15 mejoran y 0 empeoran.
+
 El detalle está en [docs/EVAL.md](docs/EVAL.md). Los límites, en [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Para expertos
@@ -123,11 +146,12 @@ Las notas sintéticas y el stub los escribimos nosotros; las salidas grabadas la
 
 ### Feedback que buscamos
 
-1. ¿La regla que medimos es una corrección que tú repetirías en un documento real?
-2. ¿El checker castiga paráfrasis que para ti estarían bien?
-3. ¿Qué debería pasar si dos lecciones se pisan?
-4. ¿Quince casos te alcanzan para creerle a un modelo, o solo al mecanismo?
-5. ¿Qué faltaría para que esto te sirviera en una operación de verdad?
+1. ¿Cuál es el error que le corriges a la IA una y otra vez, y cómo haces para no volver a corregirlo?
+2. ¿La regla que medimos es una corrección que tú repetirías en un documento real?
+3. ¿El checker castiga paráfrasis que para ti estarían bien?
+4. ¿Qué debería pasar si dos lecciones se pisan?
+5. ¿Quince casos te alcanzan para creerle a un modelo, o solo al mecanismo?
+6. ¿Qué faltaría para que esto te sirviera en una operación de verdad?
 
 Se responde con el issue [Feedback de experto](.github/ISSUE_TEMPLATE/feedback-experto.yml). Discussions queda **próximamente**: lo habilita Carlos. Cómo escribir, y qué no enviar: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -137,7 +161,7 @@ Arquitectura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Proyecto del RSI Hackathon Kavak × OpenAI × Primero AI, 9 noviembre 2026, CDMX. Repo público MIT.
 
-Codex escribió el producto en `codex exec`, un escritor por misión, sin red ni commit desde el sandbox. El operador hizo push y merge. Otro agente revisó y encontró fallas reales. Este párrafo cuenta el método; no trae prompts internos.
+Codex escribió el producto en `codex exec`, un escritor por misión, sin red ni commit desde el sandbox. El operador hizo push y merge. Otro agente revisó y encontró fallas reales. Este párrafo cuenta el método; no trae prompts internos. Cómo nos dividimos y dónde vive cada pieza: [El arnés](#el-arnés).
 
 Los asientos y el protocolo, para quien opera el repo: [AGENTS.md](AGENTS.md), [docs/SQUAD.md](docs/SQUAD.md), [docs/SQUAD_PROTOCOL.md](docs/SQUAD_PROTOCOL.md).
 
