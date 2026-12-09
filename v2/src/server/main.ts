@@ -20,7 +20,15 @@ const V2_ROOT = resolve(__dirname, "../..");
 const OPENAPI_PATH = resolve(V2_ROOT, "contract/openapi.json");
 const RULEPACKS_DIR = resolve(V2_ROOT, "rulepacks");
 const FIXTURES_DIR = resolve(V2_ROOT, "fixtures");
+const WEB_DIR = resolve(V2_ROOT, "src/web");
 const MAX_BODY_BYTES = 1024 * 1024;
+
+const WEB_ASSETS: Record<string, { file: string; contentType: string }> = {
+  "/": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  "/index.html": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  "/styles.css": { file: "styles.css", contentType: "text/css; charset=utf-8" },
+  "/app.js": { file: "app.js", contentType: "application/javascript; charset=utf-8" },
+};
 
 export interface ServerOptions {
   dbPath?: string;
@@ -259,6 +267,37 @@ export function createAppServer(
 
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       const pathname = url.pathname;
+
+      const webAsset = WEB_ASSETS[pathname];
+      if (webAsset) {
+        if (method !== "GET") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: `Usa GET ${pathname}` },
+            matchedOrigin,
+          );
+          return;
+        }
+        const assetPath = join(WEB_DIR, webAsset.file);
+        if (!existsSync(assetPath)) {
+          sendJson(
+            res,
+            404,
+            { error: "NOT_FOUND", message: `Recurso web no encontrado: ${pathname}` },
+            matchedOrigin,
+          );
+          return;
+        }
+        sendText(
+          res,
+          200,
+          webAsset.contentType,
+          readFileSync(assetPath, "utf8"),
+          matchedOrigin,
+        );
+        return;
+      }
 
       if (pathname === "/health") {
         if (method !== "GET") {
