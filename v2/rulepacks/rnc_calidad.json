@@ -1,0 +1,51 @@
+{
+  "schema_version": "rulepack.v1",
+  "doc_type": "rnc_calidad",
+  "label": "Reporte de no conformidad con acción correctiva y plan de reacción",
+  "status": "confirmado_por_calidad",
+  "synthetic": true,
+  "rules": [
+    {
+      "rule_type": "current_document_revision",
+      "rule_ref": "RNC-DOC-01",
+      "description": "La acción deja en piso solo la revisión vigente del documento y retira las copias obsoletas",
+      "keywords": ["revisión", "revision", "rev.", "vigente", "obsoleta", "obsoletas", "formato", "en piso", "copias", "imprime"],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "Documento vigente: [A-Z]{2,4}-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "required_pattern", "pattern": "Copias obsoletas retiradas de piso: Sí" }
+      ]
+    },
+    {
+      "rule_type": "fmea_control_plan_updated",
+      "rule_ref": "RNC-AMEF-01",
+      "description": "Si la acción cambia el proceso, se revisan los modos de falla y se actualizan AMEF y plan de control, sin promesas absolutas",
+      "keywords": ["amef", "modo de falla", "modos de falla", "plan de control", "lecciones aprendidas", "capacitó", "capacito", "imposible"],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "AMEF actualizado: AMEF-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "required_pattern", "pattern": "Plan de control actualizado: PC-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "forbidden_phrase", "pattern": "imposible que vuelva a ocurrir" },
+        { "kind": "forbidden_phrase", "pattern": "cero defectos para siempre" }
+      ]
+    },
+    {
+      "rule_type": "reaction_plan_parameters",
+      "rule_ref": "RNC-REAC-01",
+      "description": "Plan de reacción con parámetro, límite numérico, acción y responsable para que el proceso no se salga de control",
+      "keywords": ["plan de reacción", "plan de reaccion", "parámetro", "parametro", "límite", "limite", "fuera de control", "se sale de control", "responsable"],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "Plan de reacción:" },
+        { "kind": "required_pattern", "pattern": "Parámetro controlado: \\S" },
+        { "kind": "required_pattern", "pattern": "Límite de control: [^\\n]*\\d" },
+        { "kind": "required_pattern", "pattern": "Acción si sale de control: [^\\n]+\\(Responsable: [^)\\n]+\\)" }
+      ]
+    }
+  ],
+  "closure_gate": {
+    "closed_pattern": "Estado: Cerrada",
+    "required_patterns": [
+      "Validación de eficacia: [^\\n]*(PPM|[Gg]ráfica de control|[Aa]nálisis de proceso)",
+      "Fecha de validación: \\d{4}-\\d{2}-\\d{2}"
+    ],
+    "message": "No se cierra sin validar la eficacia de los nuevos controles con evidencia objetiva (PPM, gráfica de control o análisis de proceso)."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "RNC-2026-131",
+  "doc_type": "rnc_calidad",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte de No Conformidad — Vidrio Automotriz FICTICIA\nFolio: RNC-2026-131\nOrigen: Auditoría interna de producto, celda de serigrafía 3\nDescripción: Serigrafía ilegible en medallón MT-340 (FICTICIO) por ajuste térmico fuera de especificación.\nDisposición: 150 piezas retenidas y verificadas contra patrón maestro.\nCausa raíz: Hoja de verificación de temperatura sin revisión actualizada en estación (Método: Ishikawa).\nAcción correctiva: Liberación controlada de hoja de verificación y registro térmico por lote.",
+      "rule_type": null
+    },
+    {
+      "text": "Documento vigente: HV-087 Rev. 03\nCopias obsoletas retiradas de piso: Sí",
+      "rule_type": "current_document_revision"
+    },
+    {
+      "text": "AMEF actualizado: AMEF-009 Rev. 12\nPlan de control actualizado: PC-009 Rev. 15",
+      "rule_type": "fmea_control_plan_updated"
+    },
+    {
+      "text": "Plan de reacción:\nParámetro controlado: Temperatura del horno de serigrafía\nLímite de control: 620 °C ± 10 °C\nAcción si sale de control: detener banda, segregar medallones desde último muestreo y avisar a Mantenimiento (Responsable: supervisor de serigrafía)",
+      "rule_type": "reaction_plan_parameters"
+    }
+  ]
+}

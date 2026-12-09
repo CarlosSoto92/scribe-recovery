@@ -1,0 +1,152 @@
+{
+  "schema_version": "chat_eval.v1",
+  "doc_type": "rnc_calidad",
+  "synthetic": true,
+  "description": "24 mensajes ficticios en español para evaluar el adaptador de modelo frente a keywords (6 por regla del RNC + 6 sin regla; la mitad sin palabras clave del paquete).",
+  "cases": [
+    {
+      "id": "doc_kw_01",
+      "message": "En piso sigue la Rev. 04 obsoleta y no retiraron las copias anteriores.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "doc_kw_02",
+      "message": "El supervisor imprime formatos de más y deja la revisión vieja en piso.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "doc_kw_03",
+      "message": "Falta confirmar qué documento queda vigente y si retiraron copias obsoletas.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "doc_nokw_04",
+      "message": "En la línea todavía trabajan con la hoja vieja del autoclave.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "doc_nokw_05",
+      "message": "Nadie quitó los instructivos anteriores de la estación cuando cambió la especificación.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "doc_nokw_06",
+      "message": "El operador consultó un papel desactualizado que seguía pegado junto al tablero.",
+      "expected_rule_ref": "RNC-DOC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "amef_kw_01",
+      "message": "Cambiaron el proceso pero no actualizaron el AMEF ni el plan de control.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": true
+    },
+    {
+      "id": "amef_kw_02",
+      "message": "Solo pusieron que se capacitó al operador y que es imposible que vuelva a pasar.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": true
+    },
+    {
+      "id": "amef_kw_03",
+      "message": "Falta revisar los modos de falla y registrar lecciones aprendidas.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": true
+    },
+    {
+      "id": "amef_nokw_04",
+      "message": "Modificaron el ciclo de laminado pero la matriz de riesgos de ingeniería sigue igual.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": false
+    },
+    {
+      "id": "amef_nokw_05",
+      "message": "Prometen que nunca volverá a ocurrir sin actualizar los documentos maestros de calidad.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": false
+    },
+    {
+      "id": "amef_nokw_06",
+      "message": "La corrección alteró la estación de inspección y no se reflejó en la documentación técnica preventiva.",
+      "expected_rule_ref": "RNC-AMEF-01",
+      "has_keywords": false
+    },
+    {
+      "id": "reac_kw_01",
+      "message": "Falta el plan de reacción con el parámetro y límite de control.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "reac_kw_02",
+      "message": "No pusieron qué acción tomar ni quién es el responsable si el proceso se sale de control.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "reac_kw_03",
+      "message": "Falta definir el límite numérico para evitar que quede fuera de control.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": true
+    },
+    {
+      "id": "reac_nokw_04",
+      "message": "No dice qué debe hacer el turno si la temperatura del horno se desvía de tolerancia.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "reac_nokw_05",
+      "message": "Faltan rangos claros y a quién avisar de inmediato cuando varía la presión.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "reac_nokw_06",
+      "message": "Si la medida de corte se mueve, el operador no tiene pasos concretos ni persona a cargo para detener la celda.",
+      "expected_rule_ref": "RNC-REAC-01",
+      "has_keywords": false
+    },
+    {
+      "id": "none_01",
+      "message": "Gracias por enviar el borrador, lo reviso después de la junta.",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    },
+    {
+      "id": "none_02",
+      "message": "Por favor corrige el acento en la palabra laminado del segundo párrafo.",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    },
+    {
+      "id": "none_03",
+      "message": "¿A qué hora nos vemos mañana para recorrer la planta?",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    },
+    {
+      "id": "none_04",
+      "message": "Buen trabajo con la redacción, quedó mucho más clara que la semana pasada.",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    },
+    {
+      "id": "none_05",
+      "message": "Agrega el turno vespertino en la lista de asistentes de la minuta.",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    },
+    {
+      "id": "none_06",
+      "message": "Este folio es solo de práctica para la capacitación interna del viernes.",
+      "expected_rule_ref": null,
+      "has_keywords": false
+    }
+  ]
+}

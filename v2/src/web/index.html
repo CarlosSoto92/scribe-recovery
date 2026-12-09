@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scribe/Recovery v2 · Chat de Calidad</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Scribe/Recovery v2</h1>
+        <p class="subtitle">
+          Lo que Calidad ya le corrigió a la IA, la IA no lo repite · datos 100 % ficticios
+        </p>
+      </div>
+      <div class="controls">
+        <label class="control">
+          <span>Documento</span>
+          <select id="docTypeSelect" aria-label="Tipo de documento"></select>
+        </label>
+        <label class="control">
+          <span>Folio ficticio</span>
+          <select id="noteIdSelect" aria-label="Folio ficticio"></select>
+        </label>
+        <label class="control">
+          <span>Revisora</span>
+          <input
+            id="reviewerInput"
+            type="text"
+            value="Marisol"
+            aria-label="Nombre de revisora"
+          />
+        </label>
+        <a class="link-btn" href="/v2/audit?format=csv" download="auditoria-scribe-v2.csv">
+          Exportar CSV
+        </a>
+        <a class="link-btn" href="/openapi.json" target="_blank" rel="noopener">
+          OpenAPI
+        </a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="pane document-pane" aria-label="Documento y verificación">
+        <div class="pane-header">
+          <div>
+            <h2 id="docHeading">Documento en revisión</h2>
+            <p class="meta" id="docMeta">Sin lecciones aplicadas</p>
+          </div>
+          <div class="badges">
+            <span id="scoreBadge" class="badge badge-warn">0/3 reglas</span>
+            <span id="closureBadge" class="badge badge-open">Abierta en validación</span>
+          </div>
+        </div>
+
+        <div id="closureAlert" class="alert alert-danger hidden" role="alert"></div>
+
+        <div class="compare-grid">
+          <div class="doc-card">
+            <div class="card-title">Borrador actual</div>
+            <pre id="draftText" class="doc-text">Cargando borrador…</pre>
+          </div>
+          <div class="doc-card">
+            <div class="card-title">Antes (sin lecciones)</div>
+            <pre id="baselineText" class="doc-text muted">Cargando referencia…</pre>
+          </div>
+        </div>
+
+        <div class="closure-actions" id="closureActions">
+          <button type="button" id="btnSimulateBlocked" class="btn btn-secondary">
+            Probar cierre sin evidencia (bloqueado)
+          </button>
+          <button type="button" id="btnSimulateValid" class="btn btn-secondary">
+            Probar cierre con evidencia de eficacia (30 días)
+          </button>
+          <button type="button" id="btnReloadDraft" class="btn btn-ghost">
+            Volver al borrador
+          </button>
+        </div>
+
+        <div class="section-block">
+          <h3>Verificación determinista por regla</h3>
+          <ul id="rulesList" class="rules-list"></ul>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header">
+            <h3>SKILL.md vigente <span id="skillVersionBadge" class="badge badge-neutral">v0</span></h3>
+          </div>
+          <ul id="activeLessonsList" class="lessons-list"></ul>
+          <pre id="skillMarkdown" class="skill-md"></pre>
+        </div>
+      </section>
+
+      <section class="pane chat-pane" aria-label="Chat de revisión de Calidad">
+        <div class="pane-header">
+          <div>
+            <h2>Chat de Calidad</h2>
+            <p class="meta">Modo sin modelo (offline, determinista) · aprobación explícita por POST</p>
+          </div>
+        </div>
+
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+
+        <div class="quick-chips-wrap">
+          <p class="chips-label">Correcciones rápidas (modo sin modelo):</p>
+          <div id="quickChips" class="quick-chips"></div>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <label for="chatInput" class="sr-only">Escribe tu corrección de Calidad</label>
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Ej.: En piso sigue la Rev. 4 obsoleta y falta el plan de reacción..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Enviar</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
