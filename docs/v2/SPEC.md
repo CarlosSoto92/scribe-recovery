@@ -1,7 +1,7 @@
 # SPEC · Scribe/Recovery v2 (DevFest 2026 CDMX)
 
 > **Estado:** Borrador de M1 (#34), con el dominio, las 3 reglas y la trazabilidad **aprobados por Marisol** en la entrevista base (PR #33: «Confirmo el borrador y apruebo las reglas»). **Decisión 24:** el documento del demo es el **reporte de no conformidad (RNC)** con acción correctiva y plan de reacción (`rnc_calidad`), con las 3 reglas y la compuerta de cierre de la sección 2. En el demo se muestra **solo el RNC** (Marisol: «Solo este documento»). El paquete del **8D** (`reporte_8d`, decisión 23) se queda en el código como prueba técnica de que cambiar de documento solo cambia el JSON (decisión 22), fuera del guion del demo.
-> **Referencias:** [EQUIPO.md](EQUIPO.md) · [PLAN.md](PLAN.md) · [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md) · [caso-ficticio.md](dominio/caso-ficticio.md) · [MISIONES_DEVIN.md](MISIONES_DEVIN.md).
+> **Referencias:** [EQUIPO.md](EQUIPO.md) · [PLAN.md](PLAN.md) · [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md) · [caso-ficticio.md](dominio/caso-ficticio.md) · [MISIONES_DEVIN.md](MISIONES_DEVIN.md) · [DEMO.md](DEMO.md) (guion de 3 min).
 
 ---
 
