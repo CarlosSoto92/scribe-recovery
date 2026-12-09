@@ -1,6 +1,6 @@
 # Plan v2 · DevFest 2026 CDMX
 
-Quién es quién: [EQUIPO.md](EQUIPO.md).
+Quién es quién: [EQUIPO.md](EQUIPO.md). Prompts de Devin para Frank, por olas: [MISIONES_DEVIN.md](MISIONES_DEVIN.md).
 
 ## Qué queremos demostrar
 
