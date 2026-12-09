@@ -47,7 +47,7 @@ async function apiJson(path, options = {}) {
 
 function getReviewer() {
   const val = el.reviewerInput.value.trim();
-  return val.length > 0 ? val : "Elena Vargas (FICTICIA)";
+  return val.length > 0 ? val : "Marisol";
 }
 
 function getSelectedDocTypeInfo() {
@@ -290,7 +290,7 @@ function appendBotMessage(text, chatResponse = null) {
             method: "POST",
             body: JSON.stringify({
               reviewed_by: getReviewer(),
-              reason: "Aplicada solo a este documento (sin regla permanente).",
+              reason: `Solo este documento: aplicada a ${state.noteId} sin crear regla`,
             }),
           },
         );
