@@ -1,0 +1,32 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "8D-2026-062",
+  "doc_type": "reporte_8d",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte 8D — Vidrio Automotriz FICTICIA\nFolio: 8D-2026-062\nCliente: Armadora FICTICIA\nProducto: Vidrio de puerta templado modelo VP-415 (FICTICIO)\nD1 Equipo: Calidad, Corte y Pulido, Metrología.\nD2 Problema: Borde de vidrio de puerta fuera de dimensión en +1.2 mm respecto a tolerancia.",
+      "rule_type": null
+    },
+    {
+      "text": "D3 Contención: Cuarentena de racks en proceso y medición con escantillón go/no-go al 100 %.\nCantidad contenida: 310 piezas\nFecha de contención: 2026-12-23",
+      "rule_type": "containment_quantified"
+    },
+    {
+      "text": "D4 Causa raíz de ocurrencia: Desgaste de muela diamantada sin compensación automática de offset en CNC-3 (Método: Ishikawa).\nCausa raíz de no detección: Frecuencia de muestreo dimensional cada 4 horas permitió acumular piezas fuera de rango.",
+      "rule_type": "root_cause_occurrence_and_escape"
+    },
+    {
+      "text": "D5 Acciones correctivas: Compensación automática de offset y muestreo cada 50 piezas.\nD6 Implementación: Implementado el 2026-12-26; 3 lotes consecutivos dentro de tolerancia.",
+      "rule_type": null
+    },
+    {
+      "text": "D7 Prevención de recurrencia: Control de compensación de muela extendido a CNC-1, CNC-2 y CNC-3.\nAMEF actualizado: AMEF-030 Rev. 02\nPlan de control actualizado: PC-030 Rev. 04",
+      "rule_type": "prevent_recurrence_documents"
+    },
+    {
+      "text": "D8 Cierre: Cierre formal de 8D y actualización de estándares operativos.",
+      "rule_type": null
+    }
+  ]
+}

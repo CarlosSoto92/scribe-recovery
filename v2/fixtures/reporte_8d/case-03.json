@@ -1,0 +1,32 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "8D-2026-055",
+  "doc_type": "reporte_8d",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte 8D — Vidrio Automotriz FICTICIA\nFolio: 8D-2026-055\nCliente: Armadora FICTICIA\nProducto: Medallón templado modelo MT-340 (FICTICIO)\nD1 Equipo: Calidad, Serigrafía, Ingeniería de Proceso.\nD2 Problema: Marcado en serigrafía ilegible en medallón en auditoría de embarque.",
+      "rule_type": null
+    },
+    {
+      "text": "D3 Contención: Retención de tarimas de embarque y verificación de contraste al 100 %.\nCantidad contenida: 150 piezas\nFecha de contención: 2026-12-16",
+      "rule_type": "containment_quantified"
+    },
+    {
+      "text": "D4 Causa raíz de ocurrencia: Viscosidad de tinta cerámica fuera de especificación tras reposición manual (Método: 5 Porqués).\nCausa raíz de no detección: Plantilla de contraste visual desgastada en estación de liberación.",
+      "rule_type": "root_cause_occurrence_and_escape"
+    },
+    {
+      "text": "D5 Acciones correctivas: Control de viscosidad antes de arranque y sustitución de plantilla maestra.\nD6 Implementación: Implementado el 2026-12-18; 4 lotes consecutivos conformes.",
+      "rule_type": null
+    },
+    {
+      "text": "D7 Prevención de recurrencia: Control de viscosidad estandarizado en todas las celdas de serigrafía.\nAMEF actualizado: AMEF-009 Rev. 11\nPlan de control actualizado: PC-009 Rev. 14",
+      "rule_type": "prevent_recurrence_documents"
+    },
+    {
+      "text": "D8 Cierre: Lección aprendida registrada y equipo reconocido.",
+      "rule_type": null
+    }
+  ]
+}
