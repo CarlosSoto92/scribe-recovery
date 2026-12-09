@@ -20,7 +20,15 @@
             "description": "Servidor saludable",
             "content": {
               "application/json": {
-                "example": { "status": "ok", "version": "2.0.0" }
+                "example": {
+                  "status": "ok",
+                  "version": "2.0.0",
+                  "model": {
+                    "primary": null,
+                    "fallback": null,
+                    "keywords": true
+                  }
+                }
               }
             }
           }
@@ -225,10 +233,12 @@
               "application/json": {
                 "example": {
                   "mode": "no_model",
-                  "matched_rule_type": "root_cause_occurrence_and_escape",
+                  "interpreted_by": "keywords",
+                  "matched_rule_type": "current_document_revision",
+                  "matched_rule_ref": "RNC-DOC-01",
                   "proposed_lesson": {
                     "schema_version": "lesson.v3",
-                    "lesson_id": "lsn_8d_d4_001",
+                    "lesson_id": "lsn_rnc_doc_001",
                     "version": 1,
                     "state": "proposed"
                   },

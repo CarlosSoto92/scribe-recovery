@@ -233,7 +233,8 @@ function appendBotMessage(text, chatResponse = null) {
 
     const meta = document.createElement("div");
     meta.className = "meta";
-    meta.textContent = `Propuesta ${lesson.rule_ref} · ${lesson.lesson_id}@v${lesson.version} (${lesson.state})`;
+    const sourceLabel = chatResponse.interpreted_by || "keywords";
+    meta.textContent = `Propuesta ${lesson.rule_ref} · ${lesson.lesson_id}@v${lesson.version} (${lesson.state}) · interpretado por: ${sourceLabel}`;
     card.appendChild(meta);
 
     const actions = document.createElement("div");
@@ -392,8 +393,21 @@ function populateNotesForDocType() {
 }
 
 async function init() {
-  const resp = await apiJson("/v2/doc-types");
+  const [resp, health] = await Promise.all([
+    apiJson("/v2/doc-types"),
+    apiJson("/health"),
+  ]);
   state.docTypes = resp.doc_types;
+
+  const chatMetaEl = document.querySelector(".chat-pane .pane-header .meta");
+  if (chatMetaEl && health.model) {
+    const modeDesc = health.model.primary
+      ? `Modelo: ${health.model.primary} (respaldo: ${health.model.fallback || "keywords"})`
+      : health.model.fallback
+        ? `Modelo local: ${health.model.fallback} (respaldo: keywords)`
+        : "Modo sin modelo (keywords, offline)";
+    chatMetaEl.textContent = `${modeDesc} · aprobación explícita por POST`;
+  }
 
   el.docTypeSelect.replaceChildren();
   for (const item of state.docTypes) {

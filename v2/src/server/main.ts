@@ -12,7 +12,13 @@ import { loadRulepacksFromDir } from "../engine/rulepack.ts";
 import { generateSkillMarkdown } from "../engine/skills.ts";
 import type { NoteV2 } from "../engine/writer.ts";
 import { NoteError, validateNoteV2, writeDeterministicDraft } from "../engine/writer.ts";
-import { interpretChatNoModel } from "./chat.ts";
+import { buildChatInterpretation, interpretChatNoModel } from "./chat.ts";
+import type { ModelConfig } from "./model.ts";
+import {
+  interpretWithModel,
+  loadModelConfigFromEnv,
+  summarizeModelConfig,
+} from "./model.ts";
 import { LessonStore, StoreError, defaultDbPath } from "./store.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -37,6 +43,7 @@ export interface ServerOptions {
   allowedOrigins?: string[];
   rulepacksDir?: string;
   fixturesDir?: string;
+  modelConfig?: ModelConfig;
 }
 
 export interface RunningServer {
@@ -212,6 +219,7 @@ export function createAppServer(
   options: {
     rulepacksDir?: string;
     fixturesDir?: string;
+    modelConfig?: ModelConfig;
   } = {},
 ): Server {
   const openapiText = readFileSync(OPENAPI_PATH, "utf8");
@@ -219,6 +227,7 @@ export function createAppServer(
     options.rulepacksDir ?? RULEPACKS_DIR,
   );
   const fixturesCatalog = loadFixturesCatalog(options.fixturesDir ?? FIXTURES_DIR);
+  const modelConfig = options.modelConfig ?? loadModelConfigFromEnv(process.env);
   let draftCounter = 0;
 
   return createHttpServer(async (req, res) => {
@@ -309,7 +318,16 @@ export function createAppServer(
           );
           return;
         }
-        sendJson(res, 200, { status: "ok", version: "2.0.0" }, matchedOrigin);
+        sendJson(
+          res,
+          200,
+          {
+            status: "ok",
+            version: "2.0.0",
+            model: summarizeModelConfig(modelConfig),
+          },
+          matchedOrigin,
+        );
         return;
       }
 
@@ -550,12 +568,33 @@ export function createAppServer(
           );
         }
 
-        const interpreted = interpretChatNoModel(pack, {
-          document_id: body.document_id,
-          message: body.message,
-          rule_type:
-            typeof body.rule_type === "string" ? body.rule_type : undefined,
-        });
+        const explicitRuleType =
+          typeof body.rule_type === "string" ? body.rule_type : undefined;
+
+        let interpreted;
+        if (explicitRuleType) {
+          interpreted = interpretChatNoModel(pack, {
+            document_id: body.document_id,
+            message: body.message,
+            rule_type: explicitRuleType,
+          });
+        } else {
+          const modelResult = await interpretWithModel({
+            message: body.message,
+            rulepack: pack,
+            config: modelConfig,
+          });
+          const matchedRule =
+            modelResult.rule_ref !== null
+              ? (pack.rules.find((r) => r.rule_ref === modelResult.rule_ref) ?? null)
+              : null;
+          interpreted = buildChatInterpretation(pack, {
+            document_id: body.document_id,
+            message: body.message,
+            matched_rule: matchedRule,
+            interpreted_by: modelResult.interpreted_by,
+          });
+        }
 
         if (!interpreted.matched_rule || !interpreted.proposed_input) {
           sendJson(
@@ -563,6 +602,7 @@ export function createAppServer(
             200,
             {
               mode: interpreted.mode,
+              interpreted_by: interpreted.interpreted_by,
               matched_rule_type: null,
               matched_rule_ref: null,
               reply: interpreted.reply,
@@ -581,6 +621,7 @@ export function createAppServer(
           200,
           {
             mode: interpreted.mode,
+            interpreted_by: interpreted.interpreted_by,
             matched_rule_type: interpreted.matched_rule.rule_type,
             matched_rule_ref: interpreted.matched_rule.rule_ref,
             reply: interpreted.reply,
@@ -859,6 +900,7 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
   const server = createAppServer(store, () => allowedOriginSet, {
     rulepacksDir: options.rulepacksDir,
     fixturesDir: options.fixturesDir,
+    modelConfig: options.modelConfig,
   });
 
   await new Promise<void>((resolveReady, rejectReady) => {
