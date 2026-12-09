@@ -8,26 +8,39 @@ Referencias: [SPEC.md](SPEC.md) (borrador) · [PLAN.md](PLAN.md) · [EQUIPO.md](
 
 Para que Devin no se quede esperando el dominio, el código **no lleva las reglas de Calidad escritas a mano**. Las reglas viven en un **paquete de reglas** (`rulepack.v1`): un JSON por tipo de documento, con patrones que el checker evalúa. El motor, el servidor y el chat son genéricos.
 
-- **Hoy:** Devin construye todo con un paquete **provisional** (`rnc_calidad`, sacado de la SPEC).
-- **Cuando Marisol y Carlos confirmen** el documento y las 3 reglas (probablemente un 8D), solo se escribe otro paquete. El código no cambia.
+- **Hoy:** Devin construye todo con el paquete **provisional del reporte 8D** (`reporte_8d`, decisiones 22 y 23), sacado de la sección 2 de la SPEC.
+- **Cuando Marisol confirme o ajuste** las 3 reglas, solo se edita el paquete. El código no cambia.
 
 ```json
 {
   "schema_version": "rulepack.v1",
-  "doc_type": "rnc_calidad",
-  "label": "Reporte de No Conformidad y Acción Correctiva",
+  "doc_type": "reporte_8d",
+  "label": "Reporte 8D de respuesta a reclamo de cliente",
   "status": "provisional",
   "synthetic": true,
   "rules": [
     {
-      "rule_type": "root_cause_verified",
-      "rule_ref": "SGC-AC-01",
-      "description": "Causa raíz con método explícito y evidencia",
-      "keywords": ["causa raíz", "5 porqués", "ishikawa", "evidencia"],
+      "rule_type": "root_cause_occurrence_and_escape",
+      "rule_ref": "8D-D4-01",
+      "description": "D4 con causa raíz de ocurrencia y de no detección, y método explícito",
+      "keywords": ["causa raíz", "no detección", "escape", "se escapó", "5 porqués", "ishikawa"],
       "checks": [
-        { "kind": "required_pattern", "pattern": "Causa raíz:" },
-        { "kind": "required_pattern", "pattern": "\\(Método: (5 Porqués|Ishikawa)\\)" },
-        { "kind": "required_pattern", "pattern": "Evidencia: EV-\\d{3}" }
+        { "kind": "required_pattern", "pattern": "Causa raíz de ocurrencia:" },
+        { "kind": "required_pattern", "pattern": "Causa raíz de no detección:" },
+        { "kind": "required_pattern", "pattern": "\\(Método: (5 Porqués|Ishikawa)\\)" }
+      ]
+    },
+    {
+      "rule_type": "prevent_recurrence_documents",
+      "rule_ref": "8D-D7-01",
+      "description": "D7 actualiza AMEF y plan de control, sin promesas absolutas",
+      "keywords": ["prevención", "recurrencia", "amef", "plan de control", "capacitó"],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "D7 Prevención de recurrencia:" },
+        { "kind": "required_pattern", "pattern": "AMEF actualizado: AMEF-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "required_pattern", "pattern": "Plan de control actualizado: PC-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "forbidden_phrase", "pattern": "imposible que vuelva a ocurrir" },
+        { "kind": "forbidden_phrase", "pattern": "cero defectos para siempre" }
       ]
     }
   ]
@@ -69,7 +82,7 @@ Crea:
 3. v2/contract/lesson.v3.md y v2/src/engine/lesson.ts: el esquema lesson.v3 de la sección 5 de docs/v2/SPEC.md (source obligatorio; reviewed_by en toda transición; approved_by solo en approved).
 4. Máquina de estados: proposed→approved, proposed→rejected, approved→retired. Cada transición es una versión nueva (version+1); los campos de regla y source no cambian entre versiones; las transiciones inválidas lanzan error.
 5. v2/contract/rulepack.v1.md y v2/src/engine/rulepack.ts: valida el formato de paquete de reglas de docs/v2/MISIONES_DEVIN.md.
-6. v2/rulepacks/rnc_calidad.json: paquete provisional con las 3 reglas de la sección 2 de la SPEC (status "provisional").
+6. v2/rulepacks/reporte_8d.json: paquete provisional del reporte 8D con las 3 reglas de la sección 2 de la SPEC (containment_quantified, root_cause_occurrence_and_escape, prevent_recurrence_documents; status "provisional").
 7. v2/contract/openapi.json: escrito a mano, con todos los endpoints /v2 de la sección 5 de la SPEC y ejemplos de request y response.
 8. Pruebas en v2/test/engine/: esquema válido e inválido, todas las transiciones válidas e inválidas, rulepack válido e inválido.
 
@@ -87,7 +100,7 @@ MISIÓN D2 (Issue #36): motor de lecciones genérico. Usa lesson.ts y rulepack.t
 1. v2/src/engine/checker.ts: evalúa un texto contra un rulepack; devuelve por regla {rule_type, rule_ref, ok, failures[]}.
 2. v2/src/engine/writer.ts: writer DETERMINISTA, igual que en v1. La nota (note.v2: doc_type, note_id, facts[] con {text, rule_type|null}, synthetic:true) trae los hechos. Sin lección approved para un rule_type, el writer omite los hechos de esa regla. Con la lección approved, los incluye. Solo las lecciones approved del mismo doc_type entran al writer.
 3. v2/src/engine/skills.ts: a partir de las lecciones approved vigentes de un doc_type, genera SKILL.md (frontmatter name y description; luego cada regla con rule_ref, quién aprobó y cuándo). Versión = número de transiciones approved/retired de ese doc_type. Determinista: misma entrada, mismo texto.
-4. v2/fixtures/rnc_calidad/case-01..04.json: notas ficticias (usa docs/v2/dominio/caso-ficticio.md).
+4. v2/fixtures/reporte_8d/case-01..04.json: notas ficticias de 8D (usa docs/v2/dominio/caso-ficticio.md).
 5. Pruebas: sin lecciones 0/3 reglas; con 3 approved 3/3 en case-02..04; proposed, rejected y retired no cambian el texto; una lección de otro doc_type no aplica; al retirar una lección la skill sube de versión sin esa regla.
 
 Archivos permitidos: v2/src/engine/**, v2/fixtures/**, v2/test/engine/**.
@@ -110,11 +123,11 @@ Archivos permitidos: v2/src/server/**, v2/test/server/**.
 Verificación: node --test v2/test/
 ```
 
-## Ola 2 · cuando la SPEC esté aprobada
+## Ola 2 · cuando D2 y D3 estén listas
 
-Se liberan cuando Marisol confirme el documento y las 3 reglas y Carlos apruebe la SPEC. Los prompts se completan con esa información.
+D5 y D6 pueden arrancar con el paquete provisional del 8D. D4 ajusta el paquete cuando Marisol confirme las reglas.
 
-- **D4 · Paquete de reglas del dominio:** `v2/rulepacks/<doc_type>.json` y fixtures ficticios, por ejemplo el 8D.
+- **D4 · Paquete definitivo del 8D:** se ajusta `v2/rulepacks/reporte_8d.json` y sus fixtures con las respuestas de Marisol. Si ella elige otro documento, se agrega su paquete.
 - **D5 · Chat en modo sin modelo y endpoints restantes** (#37): `POST /v2/notes`, `/v2/drafts`, `/v2/check`, `/v2/feedback`, `/v2/chat` y `GET /v2/skills[/{doc_type}]`. El chat reconoce la regla por `keywords` y responde la lección `proposed` con las acciones [Aprobar], [Solo este documento] y [Descartar].
 - **D6 · Chat de Marisol** (#38): interfaz web en `v2/src/web/`, con el documento a la izquierda y el chat a la derecha. Aprueba con `POST`, muestra el antes y después y la skill vigente con [Retirar].
 
@@ -131,7 +144,8 @@ flowchart LR
     D1 --> D3
     D2 --> D5
     D3 --> D5
-    SPEC["SPEC aprobada"] --> D4 --> D5 --> D6 --> D7
+    D5 --> D6
+    SPEC["Reglas confirmadas por Marisol"] --> D4 --> D5 --> D6 --> D7
 ```
 
 D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mismo tiempo. Una sesión por misión. Si una sesión se atora, es mejor cortarla y relanzarla con el prompt más claro.
@@ -140,8 +154,8 @@ D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mis
 
 | # | Decisión | Recomendación | Bloquea |
 |---|---|---|---|
-| C1 | ¿Se adopta «motor genérico + paquete de reglas»? | Sí | Ola 1 completa |
-| C2 | Documento del demo: 8D o RNC | El que elija Marisol (pregunta 22); mientras tanto se construye con el RNC provisional | D4 |
+| C1 | ¿Se adopta «motor genérico + paquete de reglas»? | **Decidido: sí** (decisión 22) | Ola 1 completa |
+| C2 | Documento del demo | **Decidido: 8D provisional** (decisión 23); Marisol lo confirma en la pregunta 22 | D4 |
 | C3 | Chat del demo: modo sin modelo o con modelo (#43) | Sin modelo para el demo; el modelo es opcional si sobra tiempo | D5 |
 | C4 | Qué es indispensable para el demo | Chat + aprobar + skill + retirar. n8n (#39) es deseable, no indispensable | Prioridad de Ola 2 |
 | C5 | Hora límite de entrega y máquina del demo | Definir hora y laptop (con Node 26) | Todo el calendario |
