@@ -261,8 +261,18 @@ function appendBotMessage(text, chatResponse = null) {
       rejectBtn.disabled = true;
     };
 
+    const markResolved = (badgeClass, badgeLabel, borderColor) => {
+      actions.replaceChildren();
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `badge ${badgeClass}`;
+      statusBadge.textContent = badgeLabel;
+      actions.appendChild(statusBadge);
+      card.style.borderColor = borderColor;
+    };
+
     approveBtn.addEventListener("click", async () => {
       disableAll();
+      approveBtn.textContent = "Aprobando…";
       try {
         const approved = await apiJson(
           `/v2/lessons/${encodeURIComponent(lesson.lesson_id)}/approve`,
@@ -275,7 +285,8 @@ function appendBotMessage(text, chatResponse = null) {
             }),
           },
         );
-        meta.textContent = `APROBADA · ${approved.lesson_id}@v${approved.version} por ${approved.approved_by} (${approved.reviewed_at})`;
+        meta.textContent = `${approved.lesson_id}@v${approved.version} · ${approved.reviewed_at}`;
+        markResolved("badge-ok", `✓ Aprobada por ${approved.approved_by}`, "#10b981");
         await refreshAll();
       } catch (err) {
         meta.textContent = `Error al aprobar: ${err.message}`;
@@ -284,6 +295,7 @@ function appendBotMessage(text, chatResponse = null) {
 
     oneOffBtn.addEventListener("click", async () => {
       disableAll();
+      oneOffBtn.textContent = "Aplicando…";
       try {
         await apiJson(
           `/v2/lessons/${encodeURIComponent(lesson.lesson_id)}/reject`,
@@ -299,6 +311,7 @@ function appendBotMessage(text, chatResponse = null) {
           state.oneOffRuleTypes.push(lesson.rule_type);
         }
         meta.textContent = `Aplicada solo al documento ${state.noteId} (sin modificar SKILL.md).`;
+        markResolved("badge-warn", "✓ Solo este documento", "#f59e0b");
         await refreshAll();
       } catch (err) {
         meta.textContent = `Error: ${err.message}`;
@@ -307,6 +320,7 @@ function appendBotMessage(text, chatResponse = null) {
 
     rejectBtn.addEventListener("click", async () => {
       disableAll();
+      rejectBtn.textContent = "Descartando…";
       try {
         const rejected = await apiJson(
           `/v2/lessons/${encodeURIComponent(lesson.lesson_id)}/reject`,
@@ -318,7 +332,8 @@ function appendBotMessage(text, chatResponse = null) {
             }),
           },
         );
-        meta.textContent = `DESCARTADA · ${rejected.lesson_id}@v${rejected.version} (${rejected.state})`;
+        meta.textContent = `${rejected.lesson_id}@v${rejected.version} · ${rejected.reviewed_at}`;
+        markResolved("badge-danger", "✕ Descartada", "#f43f5e");
         await refreshAll();
       } catch (err) {
         meta.textContent = `Error al descartar: ${err.message}`;
@@ -354,6 +369,16 @@ function renderQuickChips() {
 
 async function sendChatMessage(message, explicitRuleType = undefined) {
   appendUserMessage(message);
+  const submitBtn = el.chatForm.querySelector('button[type="submit"]');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+  }
+  const thinkingEl = document.createElement("div");
+  thinkingEl.className = "msg msg-bot meta";
+  thinkingEl.textContent = "Interpretando mensaje…";
+  el.chatLog.appendChild(thinkingEl);
+  el.chatLog.scrollTop = el.chatLog.scrollHeight;
+
   try {
     const payload = {
       doc_type: state.docType,
@@ -367,9 +392,15 @@ async function sendChatMessage(message, explicitRuleType = undefined) {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    thinkingEl.remove();
     appendBotMessage(resp.reply, resp);
   } catch (err) {
+    thinkingEl.remove();
     appendBotMessage(`Error al enviar al chat: ${err.message}`);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+    }
   }
 }
 

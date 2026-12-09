@@ -11,6 +11,7 @@ export interface ModelConfig {
   primary: ModelTargetConfig | null;
   fallback: ModelTargetConfig | null;
   timeoutMs: number;
+  reasoningEffort?: string;
 }
 
 export interface ModelConfigSummary {
@@ -88,7 +89,9 @@ export function loadModelConfigFromEnv(
       ? parsedTimeout
       : DEFAULT_TIMEOUT_MS;
 
-  return { primary, fallback, timeoutMs };
+  const reasoningEffort = cleanString(env.SCRIBE_MODEL_REASONING_EFFORT) ?? undefined;
+
+  return { primary, fallback, timeoutMs, reasoningEffort };
 }
 
 export function summarizeModelConfig(config: ModelConfig): ModelConfigSummary {
@@ -157,6 +160,7 @@ async function queryOpenAiCompatibleTarget(
   message: string,
   rulepack: RulepackV1,
   timeoutMs: number,
+  reasoningEffort?: string,
 ): Promise<{ valid: true; rule_ref: string | null } | { valid: false }> {
   const allowedRefs = new Set(rulepack.rules.map((r) => r.rule_ref));
   const endpoint = `${target.baseUrl.replace(/\/+$/, "")}/chat/completions`;
@@ -171,18 +175,23 @@ async function queryOpenAiCompatibleTarget(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const reqBody: Record<string, unknown> = {
+      model: target.modelName,
+      temperature: 0,
+      messages: [
+        { role: "system", content: buildSystemPrompt(rulepack) },
+        { role: "user", content: message },
+      ],
+    };
+    if (reasoningEffort) {
+      reqBody.reasoning_effort = reasoningEffort;
+    }
+
     const response = await fetch(endpoint, {
       method: "POST",
       headers,
       signal: controller.signal,
-      body: JSON.stringify({
-        model: target.modelName,
-        temperature: 0,
-        messages: [
-          { role: "system", content: buildSystemPrompt(rulepack) },
-          { role: "user", content: message },
-        ],
-      }),
+      body: JSON.stringify(reqBody),
     });
 
     if (!response.ok) {
@@ -215,6 +224,7 @@ export async function interpretWithModel(params: {
       trimmed,
       rulepack,
       config.timeoutMs,
+      config.reasoningEffort,
     );
     if (primaryRes.valid) {
       return {
@@ -230,6 +240,7 @@ export async function interpretWithModel(params: {
       trimmed,
       rulepack,
       config.timeoutMs,
+      config.reasoningEffort,
     );
     if (fallbackRes.valid) {
       return {
