@@ -188,7 +188,7 @@ El writer sigue siendo determinista y toda aprobación sigue siendo un `POST` de
 
 **Un solo adaptador compatible con OpenAI** (`POST {base_url}/chat/completions`, con el `fetch` nativo de Node y sin dependencias), con hasta dos destinos en orden:
 1. **Principal:** NVIDIA NIM, `https://integrate.api.nvidia.com/v1`, con un modelo de instrucción marcado «Free Endpoint».
-2. **Plan B:** Ollama en la laptop del demo, `http://127.0.0.1:11434/v1`. **Nunca en LT-01** (`AGENTS.md`: sin modelos locales en el nodo) y nunca expuesto a la red.
+2. **Plan B:** LM Studio en la laptop del demo (la MacBook de Frank), `http://127.0.0.1:1234/v1`, iniciado con `lms server start` **sin** `--bind 0.0.0.0` y con «Serve on Local Network» apagado. **Nunca en LT-01** (`AGENTS.md`: sin modelos locales en el nodo) y nunca expuesto a la red.
 3. **Respaldo final:** el modo sin modelo, por `keywords`.
 
 **Cuándo cae al siguiente destino:** si el actual no está configurado, tarda más del timeout (4 s por defecto), da error HTTP o responde algo que no es JSON con un `rule_ref` del paquete.
