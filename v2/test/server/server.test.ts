@@ -40,17 +40,176 @@ describe("D3 HTTP server and append-only SQLite store", () => {
     );
   });
 
-  it("serves GET /health and GET /openapi.json with CORS headers", async () => {
+  it("serves GET /health and GET /openapi.json with strict CORS (never '*')", async () => {
+    // No Origin header (server-to-server / n8n / curl): allowed, no wildcard header
     const health = await fetch(`${running.url}/health`);
     assert.equal(health.status, 200);
-    assert.equal(health.headers.get("access-control-allow-origin"), "*");
+    assert.equal(health.headers.get("access-control-allow-origin"), null);
     const hJson = (await health.json()) as { status: string };
     assert.equal(hJson.status, "ok");
 
-    const spec = await fetch(`${running.url}/openapi.json`);
+    // Allowed Origin (same local app): reflected exactly, never '*'
+    const allowedOrigin = `http://127.0.0.1:${running.port}`;
+    const spec = await fetch(`${running.url}/openapi.json`, {
+      headers: { Origin: allowedOrigin },
+    });
     assert.equal(spec.status, 200);
+    assert.equal(spec.headers.get("access-control-allow-origin"), allowedOrigin);
+    assert.equal(spec.headers.get("vary"), "Origin");
     const sJson = (await spec.json()) as { openapi: string };
     assert.equal(sJson.openapi, "3.1.0");
+  });
+
+  it("blocks CSRF: POST without application/json -> 415, disallowed Origin -> 403 without mutating state", async () => {
+    // Create a lesson legitimately first
+    const createRes = await fetch(`${running.url}/v2/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lesson_id: "lsn_csrf_guard_001",
+        doc_type: "reporte_8d",
+        rule_type: "containment_quantified",
+        rule_ref: "8D-D3-01",
+        trigger: "D3 sin cantidad",
+        rule: "Incluir cantidad contenida y fecha.",
+        source: {
+          doc_type: "reporte_8d",
+          document_id: "8D-2026-041",
+          chat_message_id: "msg_csrf_001",
+        },
+      }),
+    });
+    assert.equal(createRes.status, 201);
+
+    // 1. POST with text/plain on /v2/feedback -> 415
+    const plainCreate = await fetch(`${running.url}/v2/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        lesson_id: "lsn_csrf_plain_002",
+        doc_type: "reporte_8d",
+        rule_type: "containment_quantified",
+        rule_ref: "8D-D3-01",
+        trigger: "x",
+        rule: "y",
+        source: {
+          doc_type: "reporte_8d",
+          document_id: "8D-2026-041",
+          chat_message_id: "msg_csrf_002",
+        },
+      }),
+    });
+    assert.equal(plainCreate.status, 415);
+    assert.equal(running.store.getLessonHistory("lsn_csrf_plain_002").length, 0);
+
+    // 2. POST with text/plain on /v2/lessons/{id}/approve -> 415 and state unchanged
+    const plainApprove = await fetch(
+      `${running.url}/v2/lessons/lsn_csrf_guard_001/approve`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          reviewed_by: "Atacante",
+          reason: "CSRF text/plain",
+        }),
+      },
+    );
+    assert.equal(plainApprove.status, 415);
+
+    // 3. Disallowed Origin on approve -> 403 and state unchanged
+    const evilOrigin = "https://sitio-cualquiera.example";
+    const evilApprove = await fetch(
+      `${running.url}/v2/lessons/lsn_csrf_guard_001/approve`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: evilOrigin,
+        },
+        body: JSON.stringify({
+          reviewed_by: "Atacante",
+          reason: "CSRF origin",
+        }),
+      },
+    );
+    assert.equal(evilApprove.status, 403);
+    assert.equal(evilApprove.headers.get("access-control-allow-origin"), null);
+
+    // 4. Disallowed Origin on OPTIONS preflight -> 403
+    const evilOptions = await fetch(`${running.url}/v2/lessons`, {
+      method: "OPTIONS",
+      headers: { Origin: evilOrigin },
+    });
+    assert.equal(evilOptions.status, 403);
+
+    // Confirm lesson remained proposed at version 1
+    const hist = running.store.getLessonHistory("lsn_csrf_guard_001");
+    assert.equal(hist.length, 1);
+    assert.equal(hist[0].state, "proposed");
+  });
+
+  it("rejects wildcard '*' in allowedOrigins configuration", async () => {
+    await assert.rejects(
+      () =>
+        startServer({
+          dbPath: join(tempDir, "wildcard.db"),
+          port: 0,
+          allowedOrigins: ["*"],
+        }),
+      (err: unknown) =>
+        err instanceof StoreError && err.code === "WILDCARD_ORIGIN_FORBIDDEN",
+    );
+  });
+
+  it("ignores client-supplied reviewed_at and stamps UTC timestamp on the server", async () => {
+    const forgedTime = "2020-01-01T00:00:00Z";
+    const beforeMs = Date.now() - 1000;
+
+    const createRes = await fetch(`${running.url}/v2/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lesson_id: "lsn_server_clock_001",
+        doc_type: "reporte_8d",
+        rule_type: "prevent_recurrence_documents",
+        rule_ref: "8D-D7-01",
+        trigger: "D7 sin AMEF",
+        rule: "Actualizar AMEF y plan de control.",
+        source: {
+          doc_type: "reporte_8d",
+          document_id: "8D-2026-041",
+          chat_message_id: "msg_clk_001",
+        },
+        created_at: forgedTime,
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = (await createRes.json()) as { created_at: string };
+    assert.notEqual(created.created_at, forgedTime);
+
+    const approveRes = await fetch(
+      `${running.url}/v2/lessons/lsn_server_clock_001/approve`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reviewed_by: "Elena Vargas (FICTICIA)",
+          approved_by: "Elena Vargas (FICTICIA)",
+          reviewed_at: forgedTime,
+          reason: "Aprobada con intento de fecha manipulada.",
+        }),
+      },
+    );
+    assert.equal(approveRes.status, 200);
+    const approved = (await approveRes.json()) as { reviewed_at: string };
+    const afterMs = Date.now() + 1000;
+
+    assert.notEqual(approved.reviewed_at, forgedTime);
+    const stampedMs = Date.parse(approved.reviewed_at);
+    assert.ok(
+      stampedMs >= beforeMs && stampedMs <= afterMs,
+      `reviewed_at (${approved.reviewed_at}) debe corresponder a la hora del servidor`,
+    );
   });
 
   it("handles full append-only lifecycle via HTTP, exports CSV, and blocks SQL UPDATE/DELETE", async () => {
@@ -109,8 +268,7 @@ describe("D3 HTTP server and append-only SQLite store", () => {
     );
     assert.equal(listRes.status, 200);
     const listed = (await listRes.json()) as { lessons: Array<{ lesson_id: string }> };
-    assert.equal(listed.lessons.length, 1);
-    assert.equal(listed.lessons[0].lesson_id, "lsn_8d_d4_srv_001");
+    assert.ok(listed.lessons.some((l) => l.lesson_id === "lsn_8d_d4_srv_001"));
 
     // Retire (v2 -> v3)
     const retireRes = await fetch(
@@ -171,7 +329,7 @@ describe("D3 HTTP server and append-only SQLite store", () => {
     assert.ok(csvRes.headers.get("content-type")?.includes("text/csv"));
     const csv = await csvRes.text();
     const lines = csv.trim().split("\n");
-    assert.equal(lines.length, 4); // header + 3 events
+    assert.ok(lines.length >= 4);
     assert.ok(lines[0].startsWith("lesson_id,version,doc_type,"));
     assert.ok(csv.includes("Elena Vargas (FICTICIA)"));
 
