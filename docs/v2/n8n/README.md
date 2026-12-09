@@ -1,54 +1,53 @@
-# Workflow n8n para Scribe/Recovery v2 local
+# Workflows n8n para Scribe/Recovery v2
 
-Este workflow usa exclusivamente la demo local y datos ficticios. La implementación real del repositorio es `experiments/webapp.py`: no expone una API JSON ni endpoints `/v2/*`; sirve HTML y formularios con estado append-only en SQLite.
+## `reclamo-8d.json` (flujo principal)
 
-## Importar y configurar
+Es el flujo de demostración para Calidad: formulario ficticio → nota RNC → borrador JSON → checker → resultado en la pantalla final del formulario. Cuando hay fallas, el mensaje incluye el folio, los `rule_ref` fallidos y un enlace al chat local `http://127.0.0.1:8787/`. Ese enlace solo abre el chat; nunca aprueba una lección por `GET`. La aprobadora de ejemplo es **Elena Vargas (FICTICIA)**.
 
-1. Importa `nota-a-leccion-local.json` desde n8n.
-2. Define `LOCAL_API_BASE_URL` en n8n. El valor predeterminado del workflow es `http://127.0.0.1:8787` (n8n y API en `LT-01`).
-3. Para el nodo `Avisar a Marisol`, configura en n8n una credencial SMTP existente y las variables `N8N_NOTIFICATION_FROM` y `MARISOL_NOTIFICATION_EMAIL`. El JSON no contiene credenciales; los valores `example.invalid` son solo placeholders ficticios.
-4. Arranca la demo desde la raíz del repo con `python3 experiments/webapp.py --port 8787 --db <ruta-temporal-fuera-del-repo>`.
+Importa el JSON en n8n y configura:
 
-## Contrato real usado
+- `LOCAL_API_BASE_URL`: opcional; por defecto `http://127.0.0.1:8787`.
+- No hay credenciales embebidas. El nodo de correo está desactivado; si se habilita, configura una credencial SMTP desde n8n y `N8N_NOTIFICATION_FROM`/`MARISOL_NOTIFICATION_EMAIL` con valores ficticios o de tu entorno.
 
-| Paso | Método y ruta | Datos |
+El formulario contiene `folio`, `cliente`, `producto`, `D2 problema`, `D3 contención`, `D4 causa` y `D7 prevención`. Usa solo datos ficticios.
+
+### Pinned data
+
+Los nodos `Generar borrador v2` y `Comprobar reglas RNC` tienen respuestas fijadas para que el demo pueda mostrarse antes de que exista el servidor v2. En n8n, abre cada nodo, selecciona **Unpin** y ejecuta de nuevo cuando la API v2 esté disponible. En ese momento las respuestas vendrán de `/v2/drafts` y `/v2/check`.
+
+## Contrato JSON v2
+
+| Paso | Endpoint | Payload ficticio |
 |---|---|---|
-| CSRF | `GET /` | Obtiene el formulario HTML y el campo oculto `csrf`. |
-| Borrador | `POST /action/draft` | Form-urlencoded: `csrf`. La respuesta HTML contiene `draft_id`. |
-| Lección propuesta | `POST /action/feedback` | Form-urlencoded: `csrf`, `draft_id`, `reviewer`, `rating`, `comment`, `target`. La API crea `feedback.v1` y `lesson.v1` en estado `proposed`. |
-| Aviso | nodo Email de n8n | Se envía a la dirección configurada por variable; no se embebe una dirección real. |
+| Registrar nota | `POST /v2/notes` | `folio`, `doc_type: rnc_calidad`, `synthetic: true`, cliente/producto y secciones D2/D3/D4/D7. |
+| Borrador | `POST /v2/drafts` | `note_id`, `folio`, `doc_type`, `synthetic`, texto. |
+| Checker | `POST /v2/check` | `draft_id`, `doc_type`, `folio`, texto. |
+| Revisión | `GET http://127.0.0.1:8787/` | Chat local; la aprobación real debe ser una acción `POST`, nunca un enlace aprobador. |
 
-La API requiere CSRF y usa `application/x-www-form-urlencoded`; los nodos Code extraen los valores de HTML sin insertar credenciales ni instrucciones ocultas.
-
-## curl ficticios reproducibles
+## curl por paso
 
 ```bash
 API_BASE="${LOCAL_API_BASE_URL:-http://127.0.0.1:8787}"
-COOKIE="$(mktemp)"
-CSRF="$(curl -sS -c "$COOKIE" "$API_BASE/" | sed -n 's/.*name="csrf" value="\([^"]*\)".*/\1/p')"
-curl -sS -b "$COOKIE" -c "$COOKIE" "$API_BASE/" | grep -q 'Scribe'
+curl -sS -X POST "$API_BASE/v2/notes" -H 'Content-Type: application/json' \
+  --data '{"folio":"8D-2026-001","doc_type":"rnc_calidad","synthetic":true,"client":"Cliente FICTICIO","product":"Producto FICTICIO","sections":{"D2":"Hallazgo ficticio de trazabilidad.","D3":"Separar lote ficticio.","D4":"Causa ficticia pendiente.","D7":"Actualizar control ficticio."}}'
 ```
 
 ```bash
-curl -sS -b "$COOKIE" -c "$COOKIE" -X POST "$API_BASE/action/draft" \
-  -H 'Content-Type: application/x-www-form-urlencoded' \
-  --data-urlencode "csrf=$CSRF" | tee draft.html | grep -q 'draft_id'
-DRAFT_ID="$(sed -n 's/.*name="draft_id" value="\([^"]*\)".*/\1/p' draft.html | head -n 1)"
+curl -sS -X POST "$API_BASE/v2/drafts" -H 'Content-Type: application/json' \
+  --data '{"note_id":"note-ficticio-001","folio":"8D-2026-001","doc_type":"rnc_calidad","synthetic":true,"text":"Reporte RNC ficticio para revisión de Calidad."}'
 ```
 
 ```bash
-curl -sS -b "$COOKIE" -c "$COOKIE" -X POST "$API_BASE/action/feedback" \
-  -H 'Content-Type: application/x-www-form-urlencoded' \
-  --data-urlencode "csrf=$CSRF" \
-  --data-urlencode "draft_id=$DRAFT_ID" \
-  --data-urlencode 'reviewer=Marisol' \
-  --data-urlencode 'rating=2' \
-  --data-urlencode 'comment=Falta la duración en la nota ficticia.' \
-  --data-urlencode 'target=f1' | grep -q 'Lección propuesta'
+curl -sS -X POST "$API_BASE/v2/check" -H 'Content-Type: application/json' \
+  --data '{"draft_id":"draft-ficticio-001","doc_type":"rnc_calidad","folio":"8D-2026-001","text":"Reporte RNC ficticio para revisión de Calidad."}'
 ```
 
-El Email de n8n no se prueba con curl porque es un paso de n8n, no un endpoint de la API. Todos los textos son sintéticos.
+Los `curl` requieren que la API v2 esté levantada; mientras tanto, usa los datos fijados del workflow para la demo visual.
 
-## Referencias y límites
+## `v1-puente/`
 
-Esta revisión del repositorio no contiene `docs/v2/EQUIPO.md` ni `docs/v2/PLAN.md`. Los endpoints anteriores se verificaron contra `experiments/webapp.py` y `experiments/test_webapp.py`. No se incluyen secretos, API keys, tokens, IDs de Drive ni prompts internos.
+Contiene el workflow anterior contra `experiments/webapp.py`, que usaba HTML y CSRF. Es un puente temporal y se retira cuando la API v2 esté disponible; no forma parte del flujo principal.
+
+## Límites y seguridad
+
+No se incluyen secretos, credenciales, API keys, tokens, IDs de Drive, nombres reales ni prompts internos. No se llama a Gemini ni a ningún modelo externo. La integración no crea enlaces que aprueben lecciones al abrirse.
