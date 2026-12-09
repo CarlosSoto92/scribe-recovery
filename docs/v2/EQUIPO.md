@@ -11,9 +11,9 @@ Todo empieza con el descubrimiento: [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md). El p
 | **Carlos** · Producto / L4 | @CarlosSoto92 | Alcance del MVP, criterios de aceptación, autorizaciones T2, merge a `main`, demo de 3 min | Todo. Dueño único de `docs/demo/` y `docs/corrige/` (demo pública v1) | Alcance, guion del demo, `L4_DECISION` cuando haga falta | — |
 | **Frank** · Dev / agentes | @Francisco-Frias | **Dueño técnico de v2.** Dirige a Devin: le pasa cada misión, revisa sus PRs y hace merge a la rama de integración. Arquitectura e integraciones | `v2/` (todo el código, vía Devin) | Las sesiones de Devin y el `REVIEW` de cada PR | Carlos |
 | **Fernando** · n8n + Gemini | @5618440548 | Flujos visuales: entrada de notas, aviso de lecciones por aprobar; consume la API por HTTP/JSON | `docs/v2/n8n/` (workflows exportados y guía) | Workflow de n8n funcionando contra la API | Frank |
-| **Marisol** · Calidad / ISO | pendiente de acceso | Documento industrial objetivo, 3 reglas ISO típicas, trazabilidad de aprobación; **aprobadora humana** en el demo | `docs/v2/dominio/` | Caso ficticio y las 3 reglas; aprobar o rechazar lecciones en vivo | Carlos y Frank |
+| **Marisol** · Calidad / ISO | @marsoll23-glitch | Documento industrial objetivo, 3 reglas ISO típicas, trazabilidad de aprobación; **aprobadora humana** en el demo | `docs/v2/dominio/` | Caso ficticio y las 3 reglas; aprobar o rechazar lecciones en vivo | Carlos y Frank |
 | **Claude** · producto | cuenta de laboratorio del nodo | Con Carlos: producto e idea de negocio. Consolida la SPEC, escribe las specs de los Issues para Devin y revisa que cada PR cumpla la SPEC. **No escribe código de producto** | `docs/v2/*.md` (SPEC, producto, gobernanza) | SPEC consolidada, specs de los Issues, `docs/v2/PRODUCTO.md` | Carlos |
-| **Devin** · PRs acotados | GitHub App de Devin, dirigido por Frank | **Todo el código de v2:** contrato, motor de lecciones y skills, servidor, chat de Marisol, pruebas y prueba de humo | `v2/**` | Un PR por misión, con su spec | Frank |
+| **Devin** · PRs acotados | Devin desde la MacBook de Frank; sus commits salen como «DataRuben» | **Todo el código de v2:** contrato, motor de lecciones y skills, servidor, chat de Marisol, pruebas y prueba de humo | `v2/**` | Un PR por misión, con su spec | Frank |
 
 En pausa durante v2: Codex, CTO Sintético, Hack Ops, Cursor y Antigravity. Sus asientos de v1 siguen en [SQUAD.md](../SQUAD.md). Carlos puede reactivarlos con una fila nueva en `DECISIONS.md`.
 
@@ -22,7 +22,7 @@ En pausa durante v2: Codex, CTO Sintético, Hack Ops, Cursor y Antigravity. Sus 
 - `docs/demo/` y `docs/corrige/`: preservan la demo pública v1.0.0. Solo Carlos.
 - `experiments/results/eval_b2b.json` y `experiments/eval_b2b.py`: las pruebas regeneran `docs/corrige/index.html` a partir de ellos. Si cambian, cambia la demo pública.
 - El código Python de v1 (`src/`, `experiments/`): v2 se construye en TypeScript dentro de `v2/`, sin modificarlo (decisión 20).
-- Secretos, prompts internos, datos de clientes o documentos reales. El caso de Marisol entra al repo en versión ficticia, sin copiar texto de normas de pago.
+- Secretos, prompts internos, datos de clientes o documentos reales. El caso de Marisol entra al repo en versión ficticia, sin copiar texto de normas de pago. Marisol aparece solo con su nombre, nunca con su apellido.
 
 ## Cómo fluye una misión en v2
 

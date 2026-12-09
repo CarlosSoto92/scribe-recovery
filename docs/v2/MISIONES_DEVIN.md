@@ -9,7 +9,7 @@ Referencias: [SPEC.md](SPEC.md) (borrador) · [PLAN.md](PLAN.md) · [EQUIPO.md](
 Para que Devin no se quede esperando el dominio, el código **no lleva las reglas de Calidad escritas a mano**. Las reglas viven en un **paquete de reglas** (`rulepack.v1`): un JSON por tipo de documento, con patrones que el checker evalúa. El motor, el servidor y el chat son genéricos.
 
 - **Ola 1 (hecha):** Devin construyó todo con el paquete **provisional del reporte 8D** (`reporte_8d`, decisión 23).
-- **Marisol ya eligió (decisión 24):** el demo usa el **reporte de no conformidad** (`rnc_calidad`) con 3 reglas y una **compuerta de cierre**. Es un paquete nuevo, y el código del motor casi no cambia: solo se agrega la compuerta (D4). El 8D se queda como segundo paquete.
+- **Marisol ya eligió (decisión 24):** el demo usa el **reporte de no conformidad** (`rnc_calidad`) con 3 reglas y una **compuerta de cierre**. Es un paquete nuevo, y el código del motor casi no cambia: solo se agrega la compuerta (D4). El 8D se queda en el código como prueba técnica, fuera del demo. La aprobadora en ejemplos y demo es «Marisol», sin apellido.
 
 ```json
 {
@@ -191,7 +191,7 @@ D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mis
 | # | Decisión | Recomendación | Bloquea |
 |---|---|---|---|
 | C1 | ¿Se adopta «motor genérico + paquete de reglas»? | **Decidido: sí** (decisión 22) | Ola 1 completa |
-| C2 | Documento del demo | **Decidido: RNC con plan de reacción** (decisión 24), elegido por Marisol; el 8D queda como segundo paquete | D4 |
+| C2 | Documento del demo | **Decidido: RNC con plan de reacción** (decisión 24), elegido y aprobado por Marisol; el demo muestra solo el RNC y el 8D queda como prueba técnica | D4 |
 | C3 | Chat del demo: modo sin modelo o con modelo (#43) | Sin modelo para el demo; el modelo es opcional si sobra tiempo | D5 |
 | C4 | Qué es indispensable para el demo | Chat + aprobar + skill + retirar. n8n (#39) es deseable, no indispensable | Prioridad de Ola 2 |
 | C5 | Hora límite de entrega y máquina del demo | Definir hora y laptop (con Node 26) | Todo el calendario |

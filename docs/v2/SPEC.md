@@ -1,6 +1,6 @@
 # SPEC · Scribe/Recovery v2 (DevFest 2026 CDMX)
 
-> **Estado:** Borrador de M1 (#34), con el dominio **confirmado por Marisol** en la entrevista base (PR #33). **Decisión 24:** el documento del demo es el **reporte de no conformidad (RNC)** con acción correctiva y plan de reacción (`rnc_calidad`), con las 3 reglas y la compuerta de cierre de la sección 2. El **8D** (`reporte_8d`, decisión 23) queda como **segundo paquete**: prueba que cambiar de documento solo cambia el JSON (decisión 22).
+> **Estado:** Borrador de M1 (#34), con el dominio, las 3 reglas y la trazabilidad **aprobados por Marisol** en la entrevista base (PR #33: «Confirmo el borrador y apruebo las reglas»). **Decisión 24:** el documento del demo es el **reporte de no conformidad (RNC)** con acción correctiva y plan de reacción (`rnc_calidad`), con las 3 reglas y la compuerta de cierre de la sección 2. En el demo se muestra **solo el RNC** (Marisol: «Solo este documento»). El paquete del **8D** (`reporte_8d`, decisión 23) se queda en el código como prueba técnica de que cambiar de documento solo cambia el JSON (decisión 22), fuera del guion del demo.
 > **Referencias:** [EQUIPO.md](EQUIPO.md) · [PLAN.md](PLAN.md) · [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md) · [caso-ficticio.md](dominio/caso-ficticio.md) · [MISIONES_DEVIN.md](MISIONES_DEVIN.md).
 
 ---
@@ -35,13 +35,14 @@ En Scribe/Recovery v2, el ciclo de mejora continua (*Recursive Self-Improvement*
 
 ---
 
-## 2. Documento objetivo, las 3 reglas y la compuerta de cierre (confirmados por Marisol)
+## 2. Documento objetivo, las 3 reglas y la compuerta de cierre (aprobados por Marisol)
 
-> **Nota:** Marisol eligió el documento y las reglas en la entrevista base (PR #33, preguntas 12, 15, 19 y 22). Las reglas viven en `v2/rulepacks/rnc_calidad.json` (`rulepack.v1`), no en el código.
+> **Nota:** Marisol eligió el documento y las reglas en la entrevista base (PR #33, preguntas 12, 15, 19 y 22) y las aprobó el 2026-12-09. Las reglas viven en `v2/rulepacks/rnc_calidad.json` (`rulepack.v1`), no en el código.
 
 - **Tipo de documento (`doc_type`):** `rnc_calidad`: reporte de no conformidad con acción correctiva y **reglas de acción con parámetros** para evitar que el proceso se salga de control.
 - **Por qué el RNC:** es lo que Marisol pidió mostrar. Junta sus 3 errores reales en un solo documento.
-- **Segundo paquete:** `v2/rulepacks/reporte_8d.json` sigue en el repo (provisional, decisión 23). Sirve para mostrar que el mismo motor revisa otro documento sin tocar código.
+- **Solo este documento en el demo.** `v2/rulepacks/reporte_8d.json` sigue en el repo (decisión 23) como prueba técnica del motor genérico, pero no entra al guion.
+- **Aprobadora:** en los ejemplos y en el demo aparece como **«Marisol»**, solo su nombre y sin apellido, como ella pidió. Las demás personas del caso son ficticias.
 - **Caso ficticio completo:** ver [`docs/v2/dominio/caso-ficticio.md`](dominio/caso-ficticio.md) (empresa «FICTICIA», nombres 100 % ficticios, correos `.example`, sin datos reales ni texto literal de normas de pago).
 
 ### Regla 1 · `current_document_revision` (`RNC-DOC-01`) · Documento vigente en piso
@@ -130,15 +131,15 @@ En Scribe/Recovery v2, el ciclo de mejora continua (*Recursive Self-Improvement*
     "chat_message_id": "msg_001"
   },
   "state": "approved",
-  "reviewed_by": "Elena Vargas (FICTICIA)",
-  "approved_by": "Elena Vargas (FICTICIA)",
+  "reviewed_by": "Marisol",
+  "approved_by": "Marisol",
   "reviewed_at": "2026-12-09T20:00:00Z",
   "reason": "En sistema está la Rev. 05 y en piso seguía la Rev. 04; un auditor lo levanta como no conformidad mayor.",
   "created_at": "2026-12-09T19:55:00Z"
 }
 ```
 
-### Reglas de trazabilidad y máquina de estados (append-only)
+### Reglas de trazabilidad y máquina de estados (append-only, aprobadas por Marisol)
 - **`source` obligatorio en toda lección:** registra `doc_type`, `document_id` y `chat_message_id` (o identificador de feedback) para saber exactamente de qué revisión nació la regla.
 - **Trazabilidad por transición:**
   - `proposed`: `reviewed_by: null`, `approved_by: null`, `reviewed_at: null`, `reason: null`.

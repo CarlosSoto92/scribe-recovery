@@ -1,13 +1,13 @@
 # Caso ficticio de dominio · Calidad automotriz (`rnc_calidad`)
 
-> **Estado:** Confirmado por Marisol en la entrevista base (PR #33, decisión 24). El documento del demo es el **reporte de no conformidad (RNC)**. El 8D provisional (decisión 23) queda al final como segundo paquete.
-> **Privacidad:** Empresa, cliente, personas, correos, folios y cifras son 100 % ficticios. No se copian datos reales ni texto literal de normas de pago. No se nombran armadoras reales.
+> **Estado:** Aprobado por Marisol en la entrevista base (PR #33, decisión 24). El demo muestra **solo el reporte de no conformidad (RNC)**. El 8D (decisión 23) queda al final como prueba técnica, fuera del guion.
+> **Privacidad:** Empresa, cliente, personas, correos, folios y cifras son 100 % ficticios. La única persona real es la aprobadora, **Marisol**, que aparece solo con su nombre, sin apellido ni correo, por decisión suya. No se copian datos reales ni texto literal de normas de pago. No se nombran armadoras reales.
 
 ## Empresa y contexto ficticio
 
 - **Organización:** Vidrio Automotriz FICTICIA S.A. de C.V. (proveedora de parabrisas y vidrios laterales — FICTICIA)
 - **Cliente:** Armadora FICTICIA (`calidad.proveedores@armadora-ficticia.example`)
-- **Responsable del sistema de gestión de calidad, aprobadora en el caso:** Elena Vargas — FICTICIA (`calidad@vidrio-ficticia.example`)
+- **Responsable del sistema de gestión de calidad y aprobadora:** Marisol (solo nombre, con su permiso; sin apellido ni correo)
 - **Quien redacta el RNC (Producción):** Luis Herrera — FICTICIO (`produccion@vidrio-ficticia.example`)
 - **Auditora interna:** Sofía Ríos — FICTICIA (`auditoria@vidrio-ficticia.example`)
 
@@ -100,9 +100,9 @@ Compuerta: **cierre válido**.
 
 ---
 
-## Segundo paquete · reporte 8D (provisional, decisión 23)
+## Anexo técnico · reporte 8D (decisión 23, fuera del demo)
 
-El paquete `reporte_8d` sigue en el repo para mostrar que el mismo motor revisa otro documento sin cambiar código. Su caso es el folio ficticio `8D-2026-041`, rayas en parabrisas PX-200, con los casos 02 a 04 en `v2/fixtures/reporte_8d/`.
+El paquete `reporte_8d` sigue en el repo como prueba técnica de que el mismo motor revisa otro documento sin cambiar código. No entra al guion del demo. Su caso es el folio ficticio `8D-2026-041`, rayas en parabrisas PX-200, con los casos 02 a 04 en `v2/fixtures/reporte_8d/`.
 
 ### Las 3 reglas provisionales
 
