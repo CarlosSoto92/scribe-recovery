@@ -2,7 +2,7 @@
 
 > Hackathon de Devin, DevFest 2026 CDMX, 9 dic 2026. Esta página dice quién es quién en v2 y qué le toca a cada quien. La v1 quedó congelada en el tag `v1.0.0-kavak-openai`. Su squad sigue documentado en [SQUAD.md](../SQUAD.md).
 
-El plan del día y las misiones están en [PLAN.md](PLAN.md). Las decisiones de v2 son las filas 16 a 19 de [DECISIONS.md](../DECISIONS.md).
+Todo empieza con el descubrimiento: [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md). El plan del día y las misiones están en [PLAN.md](PLAN.md). Las decisiones de v2 son las filas 16 a 20 de [DECISIONS.md](../DECISIONS.md).
 
 ## Asientos
 

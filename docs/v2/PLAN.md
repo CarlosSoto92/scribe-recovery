@@ -30,9 +30,9 @@ Ninguna misión de v2 puede agregar fallas a esa línea base. Además, `node --t
 | # | Misión | Dueño | Revisa | Depende de | Verificación |
 |---|---|---|---|---|---|
 | M0 | Gobernanza v2: equipo, decisiones, plantillas | Claude | Carlos | — | Línea base sin fallas nuevas |
-| M1 | Caso ISO: documento objetivo, 3 reglas y nota ficticia de ejemplo | Marisol + Carlos | Frank | — | `docs/v2/dominio/CASO.md` aprobado en el Issue |
-| M2 | Contrato: esquema `lesson.v3` y OpenAPI | Claude | Frank | M0 | `v2/contract/openapi.json` y `node --test v2/test/engine/` |
-| M3 | Motor en TS `v2/src/engine/` y sus pruebas | Claude | Frank | M2; las reglas reales, de M1 | `node --test v2/test/engine/` |
+| M1 | Descubrimiento + SPEC: el problema de Marisol, 1 documento, 3 reglas, caso ficticio ([guía](DESCUBRIMIENTO.md)) | Todo el equipo; Marisol confirma | Carlos | — | `docs/v2/SPEC.md` aprobada en su PR |
+| M2 | Contrato: esquema `lesson.v3` y OpenAPI, a partir de la SPEC | Claude | Frank | M0, M1 | `v2/contract/openapi.json` y `node --test v2/test/engine/` |
+| M3 | Motor en TS `v2/src/engine/` y sus pruebas | Claude | Frank | M2 | `node --test v2/test/engine/` |
 | M4 | Servidor HTTP en TS y SQLite que solo agrega (`node:sqlite`), con CORS | Devin | Frank | M2 | `node --test v2/test/server/` |
 | M5 | Página `/review`: aprobar o rechazar con un clic | Devin | Marisol + Frank | M4 | `node --test v2/test/server/` y captura |
 | M6 | Workflows de n8n: nota → borrador → aviso a Marisol | Fernando | Frank | M4 | Workflow exportado y curl de prueba |
@@ -42,13 +42,13 @@ Ninguna misión de v2 puede agregar fallas a esa línea base. Además, `node --t
 ```mermaid
 flowchart LR
     M0 --> M2 --> M3 --> M7
-    M1 -.->|reglas reales| M3
+    M1 -->|SPEC| M2
     M2 --> M4 --> M5 --> M7
     M4 --> M6 --> M7
     M7 --> M8
 ```
 
-M1 corre en paralelo desde el inicio. M3 no implementa reglas de dominio hasta que M1 se cierre: mientras tanto usa reglas de relleno, marcadas como tales.
+**Todo empieza en M1.** El equipo une el reto RSI con el problema diario de Marisol y escribe la SPEC; la guía está en [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md). Nadie escribe código del dominio antes de que la SPEC esté aprobada.
 
 ## Stack v2: TypeScript en local (decisión 20)
 
