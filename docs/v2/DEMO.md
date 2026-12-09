@@ -49,7 +49,7 @@ Lo amplía M9 (#42): a quién se vende, por qué ahora y modelo de negocio.
 1. En la laptop del demo: Node 26 y el repo en `feat/v2-devfest-devin` actualizado.
 2. `bash v2/scripts/smoke.sh` → **SMOKE PASS**.
 3. Base del demo limpia y fuera del repo: `node v2/src/server/main.ts --db ~/.local/share/scribe-v2/demo.db`. Con modelo (solo si Carlos publicó la `L4_DECISION` del #43), anteponer `op run --env-file=v2/.env.example --`.
-4. Si se usa Ollama como plan B: el modelo ya cargado (una llamada de prueba antes) y escuchando solo en `127.0.0.1`.
+4. LM Studio (plan B): el modelo ya cargado, `lms server start` sin `--bind 0.0.0.0` y una llamada de prueba a `http://127.0.0.1:1234/v1/models` antes de subir.
 5. Navegador en `http://127.0.0.1:8787/` con zoom al 125 %, aprobadora «Marisol» y folio `RNC-2026-118`.
 6. n8n (opcional) en la misma laptop, con el flujo importado y probado una vez.
 7. Video de respaldo de 60 segundos con los pasos 3 a 6 ya grabado y abierto en otra pestaña.
@@ -59,7 +59,7 @@ Lo amplía M9 (#42): a quién se vende, por qué ahora y modelo de negocio.
 
 | Si falla… | Entonces… |
 |---|---|
-| NIM o la red | El chat cae solo a Ollama o a palabras clave; Marisol usa las frases de respaldo |
+| NIM o la red | El chat cae solo a LM Studio o a palabras clave; Marisol usa las frases de respaldo |
 | n8n | Se salta el paso 2 |
 | El servidor | `smoke.sh` ya probó el ciclo; reiniciar con el comando del punto 3 de la lista (≈5 s) |
 | La laptop | Se pone el video de respaldo y Carlos narra encima |

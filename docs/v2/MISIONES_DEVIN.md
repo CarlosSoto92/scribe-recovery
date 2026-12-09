@@ -182,8 +182,8 @@ MISIÓN D8 (Issue #43): adaptador de modelo para POST /v2/chat. Lee la subsecci�
    SCRIBE_MODEL_BASE_URL=https://integrate.api.nvidia.com/v1
    SCRIBE_MODEL_NAME=<modelo Free Endpoint que fije la L4_DECISION>
    SCRIBE_MODEL_API_KEY=op://Hackathon/NVIDIA-NIM/credential
-   SCRIBE_MODEL_FALLBACK_BASE_URL=http://127.0.0.1:11434/v1
-   SCRIBE_MODEL_FALLBACK_NAME=qwen2.5:3b-instruct
+   SCRIBE_MODEL_FALLBACK_BASE_URL=http://127.0.0.1:1234/v1
+   SCRIBE_MODEL_FALLBACK_NAME=<identificador del modelo cargado en LM Studio>
    SCRIBE_MODEL_TIMEOUT_MS=4000
    Arranque: op run --env-file=v2/.env.example -- node v2/src/server/main.ts
 6. v2/eval/chat_messages.json: 24 mensajes ficticios en español (6 por regla del RNC + 6 sin regla; la mitad sin palabras clave del paquete), cada uno con su rule_ref esperado o null. v2/scripts/eval-chat.ts compara aciertos con modelo y con keywords e imprime la tabla. Solo se corre a mano, dentro del perímetro T2; no es parte de node --test.
@@ -192,6 +192,10 @@ MISIÓN D8 (Issue #43): adaptador de modelo para POST /v2/chat. Lee la subsecci�
 Archivos permitidos: v2/src/server/**, v2/src/web/**, v2/.env.example, v2/eval/**, v2/scripts/eval-chat.ts, v2/test/server/**, v2/contract/openapi.json (solo para documentar interpreted_by y /health).
 Verificación: node --test v2/test/ en verde, sin red.
 ```
+
+**Dos caminos en paralelo (decisión 25):**
+- **Frank · plan B local:** LM Studio en su MacBook. Carga un modelo de instrucción (de preferencia 7B o mayor: LM Studio advierte que los modelos chicos no siempre respetan el JSON estructurado) y arranca el servidor con `lms server start`, solo en localhost. Prueba con `curl http://127.0.0.1:1234/v1/models` y una llamada a `/v1/chat/completions`. Esto no es T2: no sale de su laptop.
+- **Carlos · principal en la nube:** cuenta en build.nvidia.com, llave en 1Password (`op://Hackathon/NVIDIA-NIM/credential`) y la `L4_DECISION` en el #43. Hasta entonces nadie llama a NIM.
 
 ## Ola 3 · cierre
 
@@ -221,7 +225,7 @@ D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mis
 |---|---|---|---|
 | C1 | ¿Se adopta «motor genérico + paquete de reglas»? | **Decidido: sí** (decisión 22) | Ola 1 completa |
 | C2 | Documento del demo | **Decidido: RNC con plan de reacción** (decisión 24), elegido y aprobado por Marisol; el demo muestra solo el RNC y el 8D queda como prueba técnica | D4 |
-| C3 | Chat del demo: modo sin modelo o con modelo (#43) | **Decidido: con modelo** (decisión 25): NIM como principal, Ollama en la laptop del demo como plan B y el modo sin modelo de respaldo. Falta la L4_DECISION en el #43 | D8 |
+| C3 | Chat del demo: modo sin modelo o con modelo (#43) | **Decidido: con modelo** (decisión 25): NIM como principal, LM Studio en la laptop del demo como plan B y el modo sin modelo de respaldo. Falta la L4_DECISION en el #43 | D8 |
 | C4 | Qué es indispensable para el demo | Chat + aprobar + skill + retirar. n8n (#39) es deseable, no indispensable | Prioridad de Ola 2 |
 | C5 | Hora límite de entrega y máquina del demo | Definir hora y laptop (con Node 26) | Todo el calendario |
 | C6 | Decisiones 16 a 20: de «Propuesta» a «Vigente» | Sí | Formalidad |
