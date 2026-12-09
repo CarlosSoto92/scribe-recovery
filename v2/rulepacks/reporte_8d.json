@@ -1,0 +1,77 @@
+{
+  "schema_version": "rulepack.v1",
+  "doc_type": "reporte_8d",
+  "label": "Reporte 8D de respuesta a reclamo de cliente",
+  "status": "provisional",
+  "synthetic": true,
+  "rules": [
+    {
+      "rule_type": "containment_quantified",
+      "rule_ref": "8D-D3-01",
+      "description": "D3 contención cuantificada con cantidad de piezas contenidas y fecha de contención YYYY-MM-DD",
+      "keywords": [
+        "contención",
+        "contencion",
+        "d3",
+        "piezas",
+        "cantidad contenida",
+        "fecha de contención",
+        "fecha de contencion",
+        "cuántas piezas",
+        "material sospechoso"
+      ],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "D3 Contención:" },
+        { "kind": "required_pattern", "pattern": "Cantidad contenida: \\d+ piezas" },
+        { "kind": "required_pattern", "pattern": "Fecha de contención: \\d{4}-\\d{2}-\\d{2}" }
+      ]
+    },
+    {
+      "rule_type": "root_cause_occurrence_and_escape",
+      "rule_ref": "8D-D4-01",
+      "description": "D4 con causa raíz de ocurrencia y de no detección, y método explícito (5 Porqués o Ishikawa)",
+      "keywords": [
+        "causa raíz",
+        "causa raiz",
+        "no detección",
+        "no deteccion",
+        "escape",
+        "se escapó",
+        "se escapo",
+        "d4",
+        "5 porqués",
+        "5 porques",
+        "ishikawa"
+      ],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "Causa raíz de ocurrencia:" },
+        { "kind": "required_pattern", "pattern": "Causa raíz de no detección:" },
+        { "kind": "required_pattern", "pattern": "\\(Método: (5 Porqués|Ishikawa)\\)" }
+      ]
+    },
+    {
+      "rule_type": "prevent_recurrence_documents",
+      "rule_ref": "8D-D7-01",
+      "description": "D7 prevención de recurrencia actualiza AMEF y plan de control, sin promesas absolutas",
+      "keywords": [
+        "prevención",
+        "prevencion",
+        "recurrencia",
+        "d7",
+        "amef",
+        "plan de control",
+        "capacitó",
+        "capacito",
+        "promesa",
+        "imposible"
+      ],
+      "checks": [
+        { "kind": "required_pattern", "pattern": "D7 Prevención de recurrencia:" },
+        { "kind": "required_pattern", "pattern": "AMEF actualizado: AMEF-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "required_pattern", "pattern": "Plan de control actualizado: PC-\\d{3} Rev\\. \\d{2}" },
+        { "kind": "forbidden_phrase", "pattern": "imposible que vuelva a ocurrir" },
+        { "kind": "forbidden_phrase", "pattern": "cero defectos para siempre" }
+      ]
+    }
+  ]
+}
