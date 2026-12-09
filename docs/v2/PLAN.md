@@ -11,6 +11,10 @@ Scribe/Recovery llevado a un caso de Calidad en manufactura:
 - La lección solo se aplica cuando esa persona la aprueba.
 - Cada aprobación deja la trazabilidad que pediría una auditoría tipo ISO.
 
+**La experiencia:** Marisol revisa documentos en un **chat**, como lo haría con una persona. Por detrás, cada revisión propone una lección; ella la aprueba con un clic en el mismo chat; el documento se corrige y los siguientes del mismo tipo ya salen bien. Las lecciones aprobadas se vuelven una **skill** versionada por tipo de documento, que cualquier agente puede usar. Detalle en [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md).
+
+**Quién hace qué:** el código lo escribe Devin, dirigido y revisado por Frank. Carlos y Claude llevan producto e idea de negocio. Marisol aporta el dominio y prueba como usuaria experta.
+
 ## Invariantes
 
 1. No se modifican `docs/demo/` ni `docs/corrige/`.
@@ -31,13 +35,14 @@ Ninguna misión de v2 puede agregar fallas a esa línea base. Además, `node --t
 |---|---|---|---|---|---|
 | M0 | Gobernanza v2: equipo, decisiones, plantillas | Claude | Carlos | — | Línea base sin fallas nuevas |
 | M1 | Descubrimiento + SPEC: el problema de Marisol, 1 documento, 3 reglas, caso ficticio ([guía](DESCUBRIMIENTO.md)) | Todo el equipo; Marisol confirma | Carlos | — | `docs/v2/SPEC.md` aprobada en su PR |
-| M2 | Contrato: esquema `lesson.v3` y OpenAPI, a partir de la SPEC | Claude | Frank | M0, M1 | `v2/contract/openapi.json` y `node --test v2/test/engine/` |
-| M3 | Motor en TS `v2/src/engine/` y sus pruebas | Claude | Frank | M2 | `node --test v2/test/engine/` |
-| M4 | Servidor HTTP en TS y SQLite que solo agrega (`node:sqlite`), con CORS | Devin | Frank | M2 | `node --test v2/test/server/` |
-| M5 | Página `/review`: aprobar o rechazar con un clic | Devin | Marisol + Frank | M4 | `node --test v2/test/server/` y captura |
+| M2 | Contrato: esquema `lesson.v3` y OpenAPI, a partir de la SPEC | Devin (Frank) | Frank | M0, M1 | `v2/contract/openapi.json` y `node --test v2/test/engine/` |
+| M3 | Motor de lecciones y generador de skills (`v2/src/engine/`) | Devin (Frank) | Frank | M2 | `node --test v2/test/engine/` |
+| M4 | Servidor HTTP, SQLite que solo agrega y endpoint de chat (con modo sin modelo) | Devin (Frank) | Frank | M2 | `node --test v2/test/server/` |
+| M5 | Chat de Marisol: revisar documentos y aprobar lecciones con un clic | Devin (Frank) | Marisol + Frank | M4 | `node --test v2/test/server/` y captura |
 | M6 | Workflows de n8n: nota → borrador → aviso a Marisol | Fernando | Frank | M4 | Workflow exportado y curl de prueba |
-| M7 | Integración en LT-01: prueba de humo de punta a punta | Claude | Carlos | M3–M6 | `bash v2/scripts/smoke.sh` en verde y servidor apagado al final |
+| M7 | Prueba de humo de punta a punta, en local | Devin (Frank) | Carlos | M3–M6 | `bash v2/scripts/smoke.sh` en verde y servidor apagado al final |
 | M8 | Guion del demo de 3 min y ensayo | Carlos + Marisol | Equipo | M7 | Ensayo cronometrado |
+| M9 | Producto y negocio: propuesta de valor, usuario, por qué ahora, modelo de negocio y pitch | Carlos + Claude | Equipo | M1 | `docs/v2/PRODUCTO.md` aprobado en su PR |
 
 ```mermaid
 flowchart LR
@@ -46,6 +51,7 @@ flowchart LR
     M2 --> M4 --> M5 --> M7
     M4 --> M6 --> M7
     M7 --> M8
+    M1 --> M9 --> M8
 ```
 
 **Todo empieza en M1.** El equipo une el reto RSI con el problema diario de Marisol y escribe la SPEC; la guía está en [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md). Nadie escribe código del dominio antes de que la SPEC esté aprobada.
@@ -57,19 +63,19 @@ flowchart LR
 - **El código Python de v1 no se toca.** `src/` y `experiments/` quedan como registro, y sus pruebas siguen siendo la línea base.
 - **El motor se porta a TS** a partir de las ideas de `src/scribe_b2b.py` y `src/scribe_editorial.py`: compuerta humana, ids estables, JSON estricto, historial que solo se agrega y transiciones validadas.
 - **La base de datos vive fuera del repo**, por ejemplo en `~/.local/share/scribe-v2/v2.db`. Es SQLite y solo se agrega: triggers que bloquean `UPDATE` y `DELETE`, igual que el `Store` de `experiments/webapp.py`.
-- **Contrato primero (M2).** `v2/contract/openapi.json` se escribe a mano y el servidor lo publica, así Devin, Fernando y Claude trabajan contra lo mismo.
+- **Contrato primero (M2).** `v2/contract/openapi.json` se escribe a mano y el servidor lo publica, así Devin y Fernando trabajan contra lo mismo.
 
 ### Estructura
 
 | Ruta | Qué va | Dueño |
 |---|---|---|
-| `v2/package.json` | Solo `"type": "module"`, `engines` y scripts. Sin dependencias | Claude |
-| `v2/contract/` | `openapi.json` y ejemplos JSON | Claude |
-| `v2/src/engine/` | `lesson.v3`, compuerta, reglas, writer y checker | Claude |
+| `v2/package.json` | Solo `"type": "module"`, `engines` y scripts. Sin dependencias | Devin |
+| `v2/contract/` | `openapi.json` y ejemplos JSON | Devin |
+| `v2/src/engine/` | `lesson.v3`, compuerta, reglas, writer, checker y exportador de skills | Devin |
 | `v2/src/server/` | Servidor HTTP, almacenamiento SQLite, rutas, CORS | Devin |
-| `v2/src/web/` | Página `/review` | Devin |
-| `v2/test/engine/`, `v2/test/server/` | Pruebas con `node:test` | El dueño de cada parte |
-| `v2/scripts/` | `smoke.sh` con curl | Claude |
+| `v2/src/web/` | Chat de Marisol | Devin |
+| `v2/test/engine/`, `v2/test/server/` | Pruebas con `node:test` | Devin |
+| `v2/scripts/` | `smoke.sh` con curl | Devin |
 
 ### Comandos
 
