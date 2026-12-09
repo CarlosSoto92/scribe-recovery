@@ -1,15 +1,15 @@
 # Caso Ficticio de Dominio · Calidad / ISO (`rnc_calidad`)
 
-> **Estado:** Borrador para validación de Marisol (M1).
+> **Estado:** Borrador técnico inicial para validación de Marisol en M1 (#34 / entrevista base en PR #33). Las reglas no están confirmadas aún y M2 (#35) no arranca hasta su confirmación y aprobación de Carlos.
 > **Privacidad:** Empresa, personas, correos, folios y cifras son 100 % ficticios. No se copian datos reales ni texto literal de normas de pago.
 
 ## Empresa y contexto ficticio
 
 - **Organización:** Manufactura FICTICIA del Valle S.A. de C.V. (Planta Toluca — FICTICIA)
 - **Área:** Aseguramiento de Calidad (SGC basado en principios de gestión de calidad y auditoría)
-- **Aprobadora humana (Calidad):** Marisol Morales (`calidad@ficticia.example`)
-- **Quien redacta el reporte (Producción):** Luis Herrera (`produccion@ficticia.example`)
-- **Auditor interno:** Sofía Ríos (`auditoria@ficticia.example`)
+- **Aprobadora humana en el caso ficticio (Calidad):** Elena Vargas — FICTICIA (`calidad@ficticia.example`)
+- **Quien redacta el reporte (Producción):** Luis Herrera — FICTICIO (`produccion@ficticia.example`)
+- **Auditor interno:** Sofía Ríos — FICTICIA (`auditoria@ficticia.example`)
 
 ## Documento objetivo
 
@@ -43,7 +43,7 @@ Cierre: Con esto garantizamos eliminación total del problema.
 
 ---
 
-## Ejemplo ficticio · Después (con las 3 lecciones aprobadas por Marisol)
+## Ejemplo ficticio · Después (con las 3 lecciones aprobadas por Calidad)
 
 ```text
 Reporte de No Conformidad y Acción Correctiva — Manufactura FICTICIA del Valle
