@@ -1,0 +1,84 @@
+name: Misión v2
+description: Una misión de v2 (DevFest 2026). La liberan Carlos o Frank. Ver docs/v2/EQUIPO.md
+title: "[V2] "
+labels: ["mision", "v2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Una misión = un resultado demostrable. Quién es quién: `docs/v2/EQUIPO.md`. Plan del día: `docs/v2/PLAN.md`.
+        No pegues datos reales, secretos ni prompts internos.
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué debe existir al terminar, en 1–3 líneas.
+    validations:
+      required: true
+  - type: textarea
+    id: terminado
+    attributes:
+      label: Criterio de terminado
+      description: Cómo sabemos que quedó (prueba, comportamiento visible, demo).
+    validations:
+      required: true
+  - type: dropdown
+    id: dueno
+    attributes:
+      label: Dueño
+      options:
+        - Carlos
+        - Frank
+        - Fernando
+        - Marisol
+        - Claude (LT-01)
+        - Devin
+    validations:
+      required: true
+  - type: dropdown
+    id: revisor
+    attributes:
+      label: Revisor
+      description: Alguien distinto del dueño.
+      options:
+        - Frank
+        - Carlos
+        - Marisol
+        - Fernando
+    validations:
+      required: true
+  - type: textarea
+    id: archivos
+    attributes:
+      label: Archivos permitidos
+      description: Carpetas o archivos que la misión puede tocar. Nunca docs/demo/, docs/corrige/ ni experiments/results/.
+      placeholder: |
+        v2/src/server/**
+        v2/test/server/**
+    validations:
+      required: true
+  - type: input
+    id: verificacion
+    attributes:
+      label: Comando de verificación
+      description: Lo que tiene que pasar antes del RETURN.
+      placeholder: node --test v2/test/
+    validations:
+      required: true
+  - type: input
+    id: depende
+    attributes:
+      label: Depende de
+      placeholder: "#12, #13"
+    validations:
+      required: false
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier
+      options:
+        - T0 · lectura
+        - T1 · código o docs por PR
+        - T2 · toca algo real (requiere L4_DECISION de Carlos)
+    validations:
+      required: true

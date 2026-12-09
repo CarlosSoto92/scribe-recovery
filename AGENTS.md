@@ -2,6 +2,18 @@
 
 Este repo es el proyecto **Scribe/Recovery** del hackathon (9 nov 2026, CDMX) y también el experimento de cómo opera un squad de agentes de IA.
 
+## v2 · DevFest 2026 CDMX (desde el 9 dic 2026)
+
+Si trabajas en v2, lee primero [`docs/v2/EQUIPO.md`](docs/v2/EQUIPO.md) y [`docs/v2/PLAN.md`](docs/v2/PLAN.md). En v2 cambian estas reglas (decisiones 16 a 19 de [`docs/DECISIONS.md`](docs/DECISIONS.md)):
+
+- **Stack:** TypeScript en Node 26, sin dependencias, todo dentro de `v2/` y en local en LT-01 (decisión 20).
+- **Quién escribe código:** Devin, en PRs acotados, dirigido y revisado por Frank. Claude acompaña a Carlos en producto, negocio y specs, y no escribe código de producto. La regla de abajo, «Codex es el único ejecutor», queda para v1.
+- **Rama:** todo PR de v2 va contra `feat/v2-devfest-devin`. Ahí hacen merge Carlos o Frank. Solo Carlos lleva la rama a `main`.
+- **Coordinación:** Issues + Project, con la plantilla «Misión v2». El RELEASE lo emiten Carlos o Frank.
+- **Asientos:** tu asiento de v2 está en `docs/v2/EQUIPO.md`. Si no estás ahí, pídelo a Carlos.
+
+Todo lo demás sigue igual para v1 y v2: nada de push directo a `main`, nada de secretos en el repo, T2 con ok de Carlos y las condiciones del nodo LT01.
+
 ## Referencia OpenAI
 
 Antes de afirmar comportamiento de Codex o APIs OpenAI, consulta [`docs/openai/README.md`](docs/openai/README.md) (OFICIAL vs RECOMENDACIÓN vs VALIDADO_EN_LT01).

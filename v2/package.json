@@ -1,0 +1,15 @@
+{
+  "name": "scribe-recovery-v2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test 'test/**/*.test.ts'",
+    "test:engine": "node --test 'test/engine/*.test.ts'",
+    "test:server": "node --test 'test/server/*.test.ts'",
+    "start": "node src/server/main.ts"
+  }
+}

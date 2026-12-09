@@ -1,0 +1,35 @@
+{
+  "schema_version": "spec.manifest.v1",
+  "project": "scribe-recovery-v2",
+  "spec": "docs/v2/SPEC.md",
+  "runtime": "node >=26 (native TypeScript, zero dependencies)",
+  "components": [
+    {
+      "name": "engine",
+      "description": "Esquemas lesson.v3 y rulepack.v1, máquina de estados append-only, checker, writer determinista y generador de SKILL.md",
+      "paths": [
+        "v2/contract/",
+        "v2/rulepacks/",
+        "v2/src/engine/",
+        "v2/fixtures/"
+      ],
+      "validate_command": "node --test 'v2/test/engine/*.test.ts'"
+    },
+    {
+      "name": "server",
+      "description": "Servidor HTTP local (127.0.0.1), almacenamiento SQLite append-only fuera del repo, rutas /v2/* y chat sin modelo",
+      "paths": [
+        "v2/src/server/"
+      ],
+      "validate_command": "node --test 'v2/test/server/*.test.ts'"
+    },
+    {
+      "name": "web",
+      "description": "Interfaz web local del chat de Calidad: documento, revisión, aprobación 1 clic por POST y vista de SKILL.md",
+      "paths": [
+        "v2/src/web/"
+      ],
+      "validate_command": "node --test 'v2/test/server/*.test.ts'"
+    }
+  ]
+}

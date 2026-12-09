@@ -1,0 +1,32 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "8D-2026-048",
+  "doc_type": "reporte_8d",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte 8D — Vidrio Automotriz FICTICIA\nFolio: 8D-2026-048\nCliente: Armadora FICTICIA\nProducto: Vidrio lateral laminado modelo VL-110 (FICTICIO)\nD1 Equipo: Calidad, Laminado, Mantenimiento.\nD2 Problema: Burbuja en el laminado de un vidrio lateral detectada en inspección de recibo.",
+      "rule_type": null
+    },
+    {
+      "text": "D3 Contención: Bloqueo de lote en autoclave y revisión al 100 % en almacén.\nCantidad contenida: 220 piezas\nFecha de contención: 2026-12-09",
+      "rule_type": "containment_quantified"
+    },
+    {
+      "text": "D4 Causa raíz de ocurrencia: Sensor de vacío de bolsa con deriva de calibración en autoclave 2 (Método: Ishikawa).\nCausa raíz de no detección: Verificación de presión de vacío registrada solo al inicio de turno y no por ciclo.",
+      "rule_type": "root_cause_occurrence_and_escape"
+    },
+    {
+      "text": "D5 Acciones correctivas: Recalibración del sensor y alarma automática por ciclo de vacío.\nD6 Implementación: Implementado el 2026-12-11; 5 ciclos consecutivos sin burbujas.",
+      "rule_type": null
+    },
+    {
+      "text": "D7 Prevención de recurrencia: Verificación por ciclo replicada en autoclaves 1 y 2.\nAMEF actualizado: AMEF-021 Rev. 03\nPlan de control actualizado: PC-021 Rev. 05",
+      "rule_type": "prevent_recurrence_documents"
+    },
+    {
+      "text": "D8 Cierre: Reconocimiento al equipo y cierre validado por Calidad.",
+      "rule_type": null
+    }
+  ]
+}

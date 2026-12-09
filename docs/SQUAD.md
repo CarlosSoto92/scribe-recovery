@@ -1,6 +1,8 @@
 # Squad — un asiento por agente
 
 > Diagrama de operación completo: [`SQUAD_OPERATION.md`](SQUAD_OPERATION.md).
+>
+> **v2 (DevFest 2026):** el equipo y los asientos de v2 están en [`v2/EQUIPO.md`](v2/EQUIPO.md). Esta página describe el squad de v1.
 
 Versión hackathon (9 nov 2026). Basado en el *Synthetic Squad Operating Map* v0.1 de
 el mapa operativo del squad sintético del laboratorio privado (fuera de este repo público), en versión ligera.

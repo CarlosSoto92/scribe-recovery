@@ -1,0 +1,32 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "8D-2026-041",
+  "doc_type": "reporte_8d",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte 8D — Vidrio Automotriz FICTICIA\nFolio: 8D-2026-041\nCliente: Armadora FICTICIA\nProducto: Parabrisas laminado modelo PX-200 (FICTICIO)\nD1 Equipo: Calidad, Producción, Mantenimiento.\nD2 Problema: El cliente detectó rayas superficiales en la zona de visión de 6 parabrisas en su línea de ensamble.",
+      "rule_type": null
+    },
+    {
+      "text": "D3 Contención: Inspección al 100 % de inventario en planta, en tránsito y en el almacén del cliente.\nCantidad contenida: 480 piezas\nFecha de contención: 2026-12-02",
+      "rule_type": "containment_quantified"
+    },
+    {
+      "text": "D4 Causa raíz de ocurrencia: Rodillo de transporte con desgaste en la línea de lavado, sin frecuencia de cambio definida (Método: 5 Porqués).\nCausa raíz de no detección: La inspección final revisa la zona de visión con luz difusa que no revela rayas finas.",
+      "rule_type": "root_cause_occurrence_and_escape"
+    },
+    {
+      "text": "D5 Acciones correctivas: Cambio del rodillo y frecuencia de cambio por horas de uso; inspección final con luz rasante.\nD6 Implementación: Acciones implementadas el 2026-12-05; 3 turnos consecutivos sin rayas.",
+      "rule_type": null
+    },
+    {
+      "text": "D7 Prevención de recurrencia: Se extiende a las 3 líneas de lavado.\nAMEF actualizado: AMEF-017 Rev. 06\nPlan de control actualizado: PC-017 Rev. 09",
+      "rule_type": "prevent_recurrence_documents"
+    },
+    {
+      "text": "D8 Cierre: Reconocimiento al equipo y lección aprendida registrada.",
+      "rule_type": null
+    }
+  ]
+}

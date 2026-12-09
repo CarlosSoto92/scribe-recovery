@@ -1,0 +1,527 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Scribe/Recovery v2 API",
+    "version": "2.0.0",
+    "description": "API HTTP/JSON local para lecciones gobernadas (lesson.v3), paquetes de reglas (rulepack.v1), chat de Calidad en modo sin modelo, generación de SKILL.md versionada y trazabilidad auditable append-only."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787",
+      "description": "Servidor local (LT-01 / desarrollo)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Estado del servidor",
+        "responses": {
+          "200": {
+            "description": "Servidor saludable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok",
+                  "version": "2.0.0",
+                  "model": {
+                    "primary": null,
+                    "fallback": null,
+                    "keywords": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "Especificación OpenAPI 3.1",
+        "responses": {
+          "200": {
+            "description": "Documento OpenAPI en JSON",
+            "content": { "application/json": {} }
+          }
+        }
+      }
+    },
+    "/v2/doc-types": {
+      "get": {
+        "summary": "Lista de tipos de documento con rulepack disponible",
+        "responses": {
+          "200": {
+            "description": "Catálogo de rulepacks",
+            "content": {
+              "application/json": {
+                "example": {
+                  "doc_types": [
+                    {
+                      "doc_type": "reporte_8d",
+                      "label": "Reporte 8D de respuesta a reclamo de cliente",
+                      "status": "provisional",
+                      "rule_count": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/notes": {
+      "post": {
+        "summary": "Registrar una nota sintética (note.v2)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "schema_version": "note.v2",
+                "note_id": "8D-2026-041",
+                "doc_type": "reporte_8d",
+                "synthetic": true,
+                "facts": [
+                  { "text": "Reporte 8D — Vidrio Automotriz FICTICIA", "rule_type": null },
+                  { "text": "D3 Contención: Inspección al 100 %.\nCantidad contenida: 480 piezas\nFecha de contención: 2026-12-02", "rule_type": "containment_quantified" }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Nota registrada",
+            "content": {
+              "application/json": {
+                "example": { "note_id": "8D-2026-041", "doc_type": "reporte_8d", "saved": true }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/v2/drafts": {
+      "post": {
+        "summary": "Generar borrador determinista aplicando solo lecciones approved del doc_type",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": { "doc_type": "reporte_8d", "note_id": "8D-2026-041" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Borrador generado y verificado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "draft_id": "drf_8D-2026-041_1",
+                  "doc_type": "reporte_8d",
+                  "note_id": "8D-2026-041",
+                  "applied_lesson_ids": ["lsn_8d_d3_001@v2"],
+                  "text": "Reporte 8D — Vidrio Automotriz FICTICIA...",
+                  "check": { "passed": 1, "total": 3, "results": [] }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v2/check": {
+      "post": {
+        "summary": "Evaluar un texto contra el rulepack.v1 del doc_type",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "doc_type": "reporte_8d",
+                "text": "D3 Contención: Se separó el material sospechoso."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado por regla",
+            "content": {
+              "application/json": {
+                "example": {
+                  "doc_type": "reporte_8d",
+                  "passed": 0,
+                  "total": 3,
+                  "results": [
+                    {
+                      "rule_type": "containment_quantified",
+                      "rule_ref": "8D-D3-01",
+                      "ok": false,
+                      "failures": ["Falta patrón requerido: Cantidad contenida: \\d+ piezas"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v2/feedback": {
+      "post": {
+        "summary": "Registrar feedback estructurado y proponer lección en estado proposed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "lesson_id": "lsn_8d_d4_001",
+                "doc_type": "reporte_8d",
+                "rule_type": "root_cause_occurrence_and_escape",
+                "rule_ref": "8D-D4-01",
+                "trigger": "Borrador 8D sin causa raíz de no detección ni método",
+                "rule": "Incluir causa raíz de ocurrencia, de no detección y método (5 Porqués o Ishikawa).",
+                "source": {
+                  "doc_type": "reporte_8d",
+                  "document_id": "8D-2026-041",
+                  "chat_message_id": "fb_001"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lección propuesta creada",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LessonV3" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/v2/chat": {
+      "post": {
+        "summary": "Revisar documento en lenguaje natural (modo sin modelo por defecto) y proponer lección",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "doc_type": "reporte_8d",
+                "document_id": "8D-2026-041",
+                "message": "Otra vez el D4 no explica por qué se escapó sin detección ni trae 5 Porqués."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lección propuesta y acciones disponibles",
+            "content": {
+              "application/json": {
+                "example": {
+                  "mode": "no_model",
+                  "interpreted_by": "keywords",
+                  "matched_rule_type": "current_document_revision",
+                  "matched_rule_ref": "RNC-DOC-01",
+                  "proposed_lesson": {
+                    "schema_version": "lesson.v3",
+                    "lesson_id": "lsn_rnc_doc_001",
+                    "version": 1,
+                    "state": "proposed"
+                  },
+                  "actions": ["approve", "only_this_document", "reject"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/v2/lessons": {
+      "get": {
+        "summary": "Listar versión vigente de cada lección (filtros opcionales doc_type y state)",
+        "parameters": [
+          { "name": "doc_type", "in": "query", "schema": { "type": "string" } },
+          { "name": "state", "in": "query", "schema": { "type": "string", "enum": ["proposed", "approved", "rejected", "retired"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de lecciones",
+            "content": {
+              "application/json": {
+                "example": { "lessons": [] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/lessons/{id}/history": {
+      "get": {
+        "summary": "Historial append-only completo de una lección",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versiones ordenadas por versión ascendente",
+            "content": {
+              "application/json": {
+                "example": { "lesson_id": "lsn_8d_d4_001", "history": [] }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v2/lessons/{id}/approve": {
+      "post": {
+        "summary": "Aprobar una lección proposed (transición append-only proposed -> approved)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reviewed_by": "Elena Vargas (FICTICIA)",
+                "approved_by": "Elena Vargas (FICTICIA)",
+                "reason": "Requerido en D4 de 8D para auditoría de cliente."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nueva versión en estado approved",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LessonV3" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/v2/lessons/{id}/reject": {
+      "post": {
+        "summary": "Descartar una lección proposed (transición append-only proposed -> rejected)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reviewed_by": "Elena Vargas (FICTICIA)",
+                "reason": "No aplica como regla general para todos los 8D."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nueva versión en estado rejected",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LessonV3" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/v2/lessons/{id}/retire": {
+      "post": {
+        "summary": "Retirar una lección approved (transición append-only approved -> retired)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reviewed_by": "Elena Vargas (FICTICIA)",
+                "reason": "Reemplazada por nuevo formato de cliente Rev. 07."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nueva versión en estado retired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LessonV3" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/v2/skills": {
+      "get": {
+        "summary": "Listar skills vigentes por doc_type",
+        "responses": {
+          "200": {
+            "description": "Resumen de skills",
+            "content": {
+              "application/json": {
+                "example": {
+                  "skills": [{ "doc_type": "reporte_8d", "version": 3, "active_lesson_count": 3 }]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/skills/{doc_type}": {
+      "get": {
+        "summary": "Obtener SKILL.md versionada generada desde las lecciones approved del doc_type",
+        "parameters": [
+          { "name": "doc_type", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Skill versionada en JSON con markdown SKILL.md",
+            "content": {
+              "application/json": {
+                "example": {
+                  "doc_type": "reporte_8d",
+                  "version": 1,
+                  "lesson_ids": ["lsn_8d_d4_001@v2"],
+                  "markdown": "---\nname: reporte_8d\ndescription: Reglas aprobadas para Reporte 8D\n---\n..."
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v2/audit": {
+      "get": {
+        "summary": "Exportar registro de auditoría append-only (CSV o JSON)",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["csv", "json"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial auditable completo",
+            "content": {
+              "text/csv": {
+                "example": "lesson_id,version,doc_type,rule_type,rule_ref,state,reviewed_by,approved_by,reviewed_at,reason,created_at\n"
+              },
+              "application/json": {
+                "example": { "events": [] }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LessonV3": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "lesson_id",
+          "version",
+          "doc_type",
+          "rule_type",
+          "rule_ref",
+          "trigger",
+          "rule",
+          "source",
+          "state",
+          "reviewed_by",
+          "approved_by",
+          "reviewed_at",
+          "reason",
+          "created_at"
+        ],
+        "properties": {
+          "schema_version": { "const": "lesson.v3" },
+          "lesson_id": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 },
+          "doc_type": { "type": "string" },
+          "rule_type": { "type": "string" },
+          "rule_ref": { "type": "string" },
+          "trigger": { "type": "string" },
+          "rule": { "type": "string" },
+          "source": {
+            "type": "object",
+            "required": ["doc_type", "document_id", "chat_message_id"],
+            "properties": {
+              "doc_type": { "type": "string" },
+              "document_id": { "type": "string" },
+              "chat_message_id": { "type": "string" }
+            }
+          },
+          "state": { "type": "string", "enum": ["proposed", "approved", "rejected", "retired"] },
+          "reviewed_by": { "type": ["string", "null"] },
+          "approved_by": { "type": ["string", "null"] },
+          "reviewed_at": { "type": ["string", "null"], "format": "date-time" },
+          "reason": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {
+          "error": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Error de validación",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "Recurso no encontrado",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Conflict": {
+        "description": "Transición de estado inválida o conflicto append-only",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}
