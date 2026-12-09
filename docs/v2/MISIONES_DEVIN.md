@@ -166,6 +166,33 @@ Verificación: node --test v2/test/
 - **D5 · Chat en modo sin modelo y endpoints restantes** (#37): `POST /v2/notes`, `/v2/drafts`, `/v2/check`, `/v2/feedback`, `/v2/chat` y `GET /v2/skills[/{doc_type}]`. El chat reconoce la regla por `keywords` y responde la lección `proposed` con las acciones [Aprobar], [Solo este documento] y [Descartar].
 - **D6 · Chat de Marisol** (#38): interfaz web en `v2/src/web/`, con el documento a la izquierda y el chat a la derecha. Aprueba con `POST`, muestra el antes y después y la skill vigente con [Retirar].
 
+### D8 · Adaptador de modelo para el chat · Issue #43 · después de D5 · requiere la L4_DECISION de Carlos en el #43
+
+```text
+[REGLAS COMUNES]
+Excepción a «Sin llamadas a modelos con llave»: esta misión sí llama a un modelo, dentro del perímetro T2 que Carlos autorizó en el Issue #43 (decisión 25). Las pruebas NO llaman a la red.
+
+MISIÓN D8 (Issue #43): adaptador de modelo para POST /v2/chat. Lee la subsección «Adaptador de modelo para el chat» de la sección 5 de docs/v2/SPEC.md.
+
+1. v2/src/server/model.ts: interpretWithModel({message, rulepack, config}) → {rule_ref|null, interpreted_by}. Usa fetch nativo contra {base_url}/chat/completions (formato OpenAI): temperature 0, un mensaje system con la lista de reglas (rule_ref + description) y la instrucción de responder SOLO JSON {"rule_ref": "<uno de la lista>" | null}. Envía únicamente el mensaje de la revisora y la lista de reglas: nada de documento, nombres ni otros datos.
+2. Orden: destino principal (SCRIBE_MODEL_BASE_URL, SCRIBE_MODEL_NAME, SCRIBE_MODEL_API_KEY opcional) → destino de respaldo (SCRIBE_MODEL_FALLBACK_BASE_URL, SCRIBE_MODEL_FALLBACK_NAME) → keywords (el modo sin modelo de D5). Pasa al siguiente si no está configurado, si tarda más de SCRIBE_MODEL_TIMEOUT_MS (4000 por defecto, con AbortController), si da error HTTP, si el JSON es inválido o si el rule_ref no está en el paquete.
+3. /v2/chat usa el adaptador y agrega interpreted_by ("model:<nombre>", "model_fallback:<nombre>" o "keywords") a la respuesta. El trigger de la lección guarda el mensaje original. La interfaz web muestra interpreted_by en la tarjeta de la propuesta.
+4. /health agrega model: {primary: <nombre>|null, fallback: <nombre>|null, keywords: true} sin llamar a la red y SIN la llave. La llave nunca aparece en logs, errores, respuestas ni pruebas.
+5. v2/.env.example (referencias, no valores):
+   SCRIBE_MODEL_BASE_URL=https://integrate.api.nvidia.com/v1
+   SCRIBE_MODEL_NAME=<modelo Free Endpoint que fije la L4_DECISION>
+   SCRIBE_MODEL_API_KEY=op://Hackathon/NVIDIA-NIM/credential
+   SCRIBE_MODEL_FALLBACK_BASE_URL=http://127.0.0.1:11434/v1
+   SCRIBE_MODEL_FALLBACK_NAME=qwen2.5:3b-instruct
+   SCRIBE_MODEL_TIMEOUT_MS=4000
+   Arranque: op run --env-file=v2/.env.example -- node v2/src/server/main.ts
+6. v2/eval/chat_messages.json: 24 mensajes ficticios en español (6 por regla del RNC + 6 sin regla; la mitad sin palabras clave del paquete), cada uno con su rule_ref esperado o null. v2/scripts/eval-chat.ts compara aciertos con modelo y con keywords e imprime la tabla. Solo se corre a mano, dentro del perímetro T2; no es parte de node --test.
+7. Pruebas en v2/test/server/ con un servidor falso local (node:http en 127.0.0.1, puerto libre) que imita /chat/completions: responde un rule_ref válido → interpreted_by model; responde un rule_ref inventado → keywords; tarda más del timeout → pasa al respaldo; el principal falla y el respaldo responde → model_fallback; sin variables → keywords, igual que hoy. Ninguna prueba sale a internet.
+
+Archivos permitidos: v2/src/server/**, v2/src/web/**, v2/.env.example, v2/eval/**, v2/scripts/eval-chat.ts, v2/test/server/**, v2/contract/openapi.json (solo para documentar interpreted_by y /health).
+Verificación: node --test v2/test/ en verde, sin red.
+```
+
 ## Ola 3 · cierre
 
 - **D7 · Prueba de humo** (#40): `v2/scripts/smoke.sh` recorre todo el ciclo y apaga el servidor.
@@ -182,6 +209,8 @@ flowchart LR
     D5 --> D6
     D2 --> D4
     SPEC["RNC confirmado por Marisol"] --> D4 --> D5 --> D6 --> D7
+    D5 --> D8
+    L4["L4_DECISION de Carlos en #43"] --> D8 --> D7
 ```
 
 D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mismo tiempo. Una sesión por misión. Si una sesión se atora, es mejor cortarla y relanzarla con el prompt más claro.
@@ -192,7 +221,7 @@ D2 y D3 tocan carpetas distintas y pueden correr en dos sesiones de Devin al mis
 |---|---|---|---|
 | C1 | ¿Se adopta «motor genérico + paquete de reglas»? | **Decidido: sí** (decisión 22) | Ola 1 completa |
 | C2 | Documento del demo | **Decidido: RNC con plan de reacción** (decisión 24), elegido y aprobado por Marisol; el demo muestra solo el RNC y el 8D queda como prueba técnica | D4 |
-| C3 | Chat del demo: modo sin modelo o con modelo (#43) | Sin modelo para el demo; el modelo es opcional si sobra tiempo | D5 |
+| C3 | Chat del demo: modo sin modelo o con modelo (#43) | **Decidido: con modelo** (decisión 25): NIM como principal, Ollama en la laptop del demo como plan B y el modo sin modelo de respaldo. Falta la L4_DECISION en el #43 | D8 |
 | C4 | Qué es indispensable para el demo | Chat + aprobar + skill + retirar. n8n (#39) es deseable, no indispensable | Prioridad de Ola 2 |
 | C5 | Hora límite de entrega y máquina del demo | Definir hora y laptop (con Node 26) | Todo el calendario |
 | C6 | Decisiones 16 a 20: de «Propuesta» a «Vigente» | Sí | Formalidad |

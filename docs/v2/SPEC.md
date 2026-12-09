@@ -157,7 +157,7 @@ En Scribe/Recovery v2, el ciclo de mejora continua (*Recursive Self-Improvement*
 - `POST /v2/drafts`
 - `POST /v2/check`
 - `POST /v2/feedback` (responde la lección `proposed`)
-- `POST /v2/chat` (recibe mensaje de revisión + documento; devuelve la lección `proposed` y las acciones posibles: aprobar, solo este documento, descartar; corre en modo sin modelo por defecto y activa LLM solo tras T2 Decisión 21 / #43)
+- `POST /v2/chat` (recibe mensaje de revisión + documento; devuelve la lección `proposed` y las acciones posibles: aprobar, solo este documento, descartar; usa el adaptador de modelo de la decisión 25 si está configurado y autorizado; si no, o si falla, usa el modo sin modelo. La respuesta dice quién interpretó el mensaje: `interpreted_by`)
 - `GET /v2/lessons` (filtros opcionales: `doc_type`, `state`)
 - `GET /v2/lessons/{id}/history`
 - `POST /v2/lessons/{id}/approve`
@@ -174,6 +174,39 @@ En Scribe/Recovery v2, el ciclo de mejora continua (*Recursive Self-Improvement*
 - **Persistencia:** SQLite fuera del repo (`~/.local/share/scribe-v2/v2.db` por defecto) con triggers `BEFORE UPDATE` y `BEFORE DELETE` que abortan mutaciones.
 - **Modo sin modelo:** El chat debe funcionar 100 % offline con frases guiadas / botones de intención para pruebas y respaldo del demo.
 
+### Adaptador de modelo para el chat (decisión 25, perímetro T2 del #43)
+
+**Para qué sirve:** que Marisol escriba como habla. Por ejemplo, «en piso siguen con la hoja vieja» no trae ninguna palabra clave y el modelo la reconoce como `RNC-DOC-01`.
+
+**Qué hace el modelo, y nada más:** lee el mensaje de la revisora y elige **una regla del paquete** (`rule_ref`) o `null`.
+- No escribe el documento.
+- No aprueba nada.
+- No decide el cierre.
+- No inventa reglas fuera del paquete.
+
+El writer sigue siendo determinista y toda aprobación sigue siendo un `POST` de una persona.
+
+**Un solo adaptador compatible con OpenAI** (`POST {base_url}/chat/completions`, con el `fetch` nativo de Node y sin dependencias), con hasta dos destinos en orden:
+1. **Principal:** NVIDIA NIM, `https://integrate.api.nvidia.com/v1`, con un modelo de instrucción marcado «Free Endpoint».
+2. **Plan B:** Ollama en la laptop del demo, `http://127.0.0.1:11434/v1`. **Nunca en LT-01** (`AGENTS.md`: sin modelos locales en el nodo) y nunca expuesto a la red.
+3. **Respaldo final:** el modo sin modelo, por `keywords`.
+
+**Cuándo cae al siguiente destino:** si el actual no está configurado, tarda más del timeout (4 s por defecto), da error HTTP o responde algo que no es JSON con un `rule_ref` del paquete.
+
+**Qué se envía:** solo el mensaje y la lista de reglas del paquete (`rule_ref` y `description`). No se envían el documento, nombres de personas ni datos reales, y todo el contenido del demo es ficticio. Parámetros: `temperature: 0`, respuesta en JSON `{"rule_ref": "<de la lista>" | null}`.
+
+**Configuración** por variables de entorno:
+- `SCRIBE_MODEL_BASE_URL`, `SCRIBE_MODEL_NAME`, `SCRIBE_MODEL_API_KEY`;
+- `SCRIBE_MODEL_FALLBACK_BASE_URL`, `SCRIBE_MODEL_FALLBACK_NAME`;
+- `SCRIBE_MODEL_TIMEOUT_MS`.
+
+La llave de NIM vive solo en 1Password (`op://Hackathon/NVIDIA-NIM/credential`, en `v2/.env.example`) y se inyecta con `op run --env-file=v2/.env.example -- node v2/src/server/main.ts`. Nunca va en el repo, en logs, en respuestas HTTP ni en `/health`.
+
+**Transparencia:**
+- `POST /v2/chat` responde `interpreted_by: "model:<nombre>" | "model_fallback:<nombre>" | "keywords"`, y el chat lo muestra.
+- El `trigger` de la lección guarda el mensaje original.
+- `/health` dice qué modo está configurado, sin llamar a la red y sin mostrar la llave.
+
 ---
 
 ## 6. Métrica de éxito (Carlos + Claude)
@@ -186,8 +219,11 @@ En Scribe/Recovery v2, el ciclo de mejora continua (*Recursive Self-Improvement*
   - **Compuerta de cierre:** ningún caso llega a `Estado: Cerrada` sin evidencia de eficacia en la nota.
 - **Nota de honestidad metodológica (igual que en v1):** con un writer determinista, el salto de `0/3` a `3/3` demuestra el **mecanismo** (compuerta humana, trazabilidad append-only y generación de skills), **no** la calidad general ni la confiabilidad de un modelo de lenguaje.
 
-### B. Evaluación separada del adaptador de chat con modelo (solo si se aprueba #43 / Decisión 21)
+### B. Evaluación separada del adaptador de chat con modelo (decisión 25)
 - Si se activa un LLM en `POST /v2/chat`, se evalúa **por separado** qué tan bien convierte mensajes en lenguaje natural de Calidad en la lección `proposed` correcta (precisión de intención / regla propuesta y tasa de falsos positivos frente a correcciones «solo este documento»).
+- **Conjunto de evaluación:** `v2/eval/chat_messages.json` tiene 24 mensajes ficticios en español de Calidad, 6 por regla del RNC y 6 que no corresponden a ninguna. Cada mensaje trae su `rule_ref` esperado. La mitad usa palabras clave del paquete y la otra mitad está escrita como habla la gente de piso, sin esas palabras.
+- **Métrica:** aciertos de `rule_ref` con el modelo frente a palabras clave, sobre los mismos 24 mensajes, y falsos positivos en los 6 mensajes sin regla. Se reporta tal cual. Si el modelo no supera a las palabras clave, el demo se hace sin modelo.
+- La evaluación llama a la API, así que solo corre dentro del perímetro T2 autorizado en el #43.
 
 ---
 
