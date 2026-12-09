@@ -1,53 +1,42 @@
 # Workflows n8n para Scribe/Recovery v2
 
-## `reclamo-8d.json` (flujo principal)
+## `reclamo-8d.json`: captura RNC ficticia
 
-Es el flujo de demostración para Calidad: formulario ficticio → nota RNC → borrador JSON → checker → resultado en la pantalla final del formulario. Cuando hay fallas, el mensaje incluye el folio, los `rule_ref` fallidos y un enlace al chat local `http://127.0.0.1:8787/`. Ese enlace solo abre el chat; nunca aprueba una lección por `GET`. La aprobadora de ejemplo es **Elena Vargas (FICTICIA)**.
+Importa este JSON desde n8n. El formulario «Nueva no conformidad RNC (ficticia)» captura folio, origen, descripción, disposición y los campos de las tres reglas RNC. El flujo crea un `note.v2`, llama a `POST /v2/notes` y después a `POST /v2/drafts` con `{ "doc_type": "rnc_calidad", "note_id": "..." }`. La respuesta del draft ya incluye `check.passed`, `check.total`, `check.results` y, cuando aplica, `check.closure`.
 
-Importa el JSON en n8n y configura:
+El resultado final lista los `rule_ref` con `ok: false`; si `closure` es `blocked`, añade que falta validar eficacia con evidencia objetiva. El enlace `http://127.0.0.1:8787/` abre el chat local y no aprueba nada. El correo es opcional y está desactivado. Aprobadora de ejemplo: Elena Vargas (FICTICIA).
 
-- `LOCAL_API_BASE_URL`: opcional; por defecto `http://127.0.0.1:8787`.
-- No hay credenciales embebidas. El nodo de correo está desactivado; si se habilita, configura una credencial SMTP desde n8n y `N8N_NOTIFICATION_FROM`/`MARISOL_NOTIFICATION_EMAIL` con valores ficticios o de tu entorno.
+Configura `LOCAL_API_BASE_URL`, cuyo valor predeterminado es `http://127.0.0.1:8787`. Para habilitar el nodo de correo, configura una credencial SMTP en n8n y `N8N_NOTIFICATION_FROM` y `QUALITY_REVIEWER_EMAIL`; el valor de ejemplo del destinatario es `revisora@example.invalid`.
 
-El formulario contiene `folio`, `cliente`, `producto`, `D2 problema`, `D3 contención`, `D4 causa` y `D7 prevención`. Usa solo datos ficticios.
+### Datos fijados para la demo
 
-### Pinned data
+El nodo `Generar borrador y check` tiene pinned data basado en el ANTES ficticio del folio `RNC-2026-118`: 0/3 y los tres resultados con `ok: false`. Para pasar a la respuesta DESPUÉS, sustituye el pin por el objeto de borrador del caso que tenga `check.passed: 3`, `check.total: 3` y las tres entradas de `check.results` con `ok: true`. En n8n abre el nodo y elige **Unpin data** cuando el servidor D5 esté disponible; vuelve a ejecutar el flujo para usar respuestas reales.
 
-Los nodos `Generar borrador v2` y `Comprobar reglas RNC` tienen respuestas fijadas para que el demo pueda mostrarse antes de que exista el servidor v2. En n8n, abre cada nodo, selecciona **Unpin** y ejecuta de nuevo cuando la API v2 esté disponible. En ese momento las respuestas vendrán de `/v2/drafts` y `/v2/check`.
+La API y el servidor v2 se incorporan con la misión D5 de Devin. Hasta entonces, los `curl` siguientes describen el contrato y requieren que el servidor esté levantado.
 
-## Contrato JSON v2
+## Contrato y curl
 
-| Paso | Endpoint | Payload ficticio |
-|---|---|---|
-| Registrar nota | `POST /v2/notes` | `folio`, `doc_type: rnc_calidad`, `synthetic: true`, cliente/producto y secciones D2/D3/D4/D7. |
-| Borrador | `POST /v2/drafts` | `note_id`, `folio`, `doc_type`, `synthetic`, texto. |
-| Checker | `POST /v2/check` | `draft_id`, `doc_type`, `folio`, texto. |
-| Revisión | `GET http://127.0.0.1:8787/` | Chat local; la aprobación real debe ser una acción `POST`, nunca un enlace aprobador. |
-
-## curl por paso
+### Registrar nota: `POST /v2/notes`
 
 ```bash
 API_BASE="${LOCAL_API_BASE_URL:-http://127.0.0.1:8787}"
 curl -sS -X POST "$API_BASE/v2/notes" -H 'Content-Type: application/json' \
-  --data '{"folio":"8D-2026-001","doc_type":"rnc_calidad","synthetic":true,"client":"Cliente FICTICIO","product":"Producto FICTICIO","sections":{"D2":"Hallazgo ficticio de trazabilidad.","D3":"Separar lote ficticio.","D4":"Causa ficticia pendiente.","D7":"Actualizar control ficticio."}}'
+  --data '{"schema_version":"note.v2","note_id":"RNC-2026-118","doc_type":"rnc_calidad","synthetic":true,"facts":[{"text":"Folio: RNC-2026-118","rule_type":null},{"text":"Origen: Gemba","rule_type":null},{"text":"Descripción: Hallazgo ficticio de producto.","rule_type":null},{"text":"Disposición: Segregar material ficticio para revisión.","rule_type":null},{"text":"Causa raíz: Causa ficticia pendiente de verificar.","rule_type":null},{"text":"Acción correctiva: Ajuste ficticio pendiente.","rule_type":null},{"text":"Documento vigente: HV-112 Rev. 05\nCopias obsoletas retiradas de piso: Sí","rule_type":"current_document_revision"},{"text":"AMEF actualizado: AMEF-017 Rev. 07\nPlan de control actualizado: PC-017 Rev. 10","rule_type":"fmea_control_plan_updated"},{"text":"Plan de reacción:\nParámetro controlado: presión ficticia\nLímite de control: 12 unidades\nAcción si sale de control: detener y notificar (Responsable: operadora ficticia)","rule_type":"reaction_plan_parameters"}]}'
 ```
+
+### Generar borrador y ejecutar checker: `POST /v2/drafts`
 
 ```bash
 curl -sS -X POST "$API_BASE/v2/drafts" -H 'Content-Type: application/json' \
-  --data '{"note_id":"note-ficticio-001","folio":"8D-2026-001","doc_type":"rnc_calidad","synthetic":true,"text":"Reporte RNC ficticio para revisión de Calidad."}'
+  --data '{"doc_type":"rnc_calidad","note_id":"RNC-2026-118"}'
 ```
 
-```bash
-curl -sS -X POST "$API_BASE/v2/check" -H 'Content-Type: application/json' \
-  --data '{"draft_id":"draft-ficticio-001","doc_type":"rnc_calidad","folio":"8D-2026-001","text":"Reporte RNC ficticio para revisión de Calidad."}'
-```
+El borrador utiliza solamente hechos sin regla y reglas de hechos ya aprobados. La API devuelve el texto y el checker juntos; no se hace una llamada separada a `/v2/check`.
 
-Los `curl` requieren que la API v2 esté levantada; mientras tanto, usa los datos fijados del workflow para la demo visual.
+## Puente temporal v1
 
-## `v1-puente/`
+`v1-puente/` contiene el flujo previo contra la app HTML de `experiments/webapp.py`, que extrae CSRF. Es un puente temporal contra la app v1; se retira cuando el servidor v2 esté disponible.
 
-Contiene el workflow anterior contra `experiments/webapp.py`, que usaba HTML y CSRF. Es un puente temporal y se retira cuando la API v2 esté disponible; no forma parte del flujo principal.
+## Privacidad
 
-## Límites y seguridad
-
-No se incluyen secretos, credenciales, API keys, tokens, IDs de Drive, nombres reales ni prompts internos. No se llama a Gemini ni a ningún modelo externo. La integración no crea enlaces que aprueben lecciones al abrirse.
+Todos los datos de ejemplo son ficticios. No se incluyen secretos, credenciales, API keys, tokens, IDs de Drive ni prompts internos. No se llama a Gemini ni a otros modelos.
