@@ -1,7 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export type RulepackStatus = "provisional" | "confirmed" | "retired";
+export type RulepackStatus =
+  | "provisional"
+  | "confirmed"
+  | "confirmado_por_calidad"
+  | "retired";
 export type RuleCheckKind = "required_pattern" | "forbidden_phrase";
 
 export interface RuleCheck {
@@ -17,6 +21,12 @@ export interface RuleSpec {
   checks: RuleCheck[];
 }
 
+export interface ClosureGate {
+  closed_pattern: string;
+  required_patterns: string[];
+  message: string;
+}
+
 export interface RulepackV1 {
   schema_version: "rulepack.v1";
   doc_type: string;
@@ -24,6 +34,7 @@ export interface RulepackV1 {
   status: RulepackStatus;
   synthetic: boolean;
   rules: RuleSpec[];
+  closure_gate?: ClosureGate;
 }
 
 export class RulepackError extends Error {
@@ -34,13 +45,17 @@ export class RulepackError extends Error {
 }
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/;
-const TOP_KEYS: ReadonlySet<string> = new Set([
+const REQUIRED_TOP_KEYS: ReadonlySet<string> = new Set([
   "schema_version",
   "doc_type",
   "label",
   "status",
   "synthetic",
   "rules",
+]);
+const ALLOWED_TOP_KEYS: ReadonlySet<string> = new Set([
+  ...REQUIRED_TOP_KEYS,
+  "closure_gate",
 ]);
 const RULE_KEYS: ReadonlySet<string> = new Set([
   "rule_type",
@@ -50,9 +65,15 @@ const RULE_KEYS: ReadonlySet<string> = new Set([
   "checks",
 ]);
 const CHECK_KEYS: ReadonlySet<string> = new Set(["kind", "pattern"]);
+const CLOSURE_GATE_KEYS: ReadonlySet<string> = new Set([
+  "closed_pattern",
+  "required_patterns",
+  "message",
+]);
 const VALID_STATUSES: ReadonlySet<string> = new Set([
   "provisional",
   "confirmed",
+  "confirmado_por_calidad",
   "retired",
 ]);
 const VALID_CHECK_KINDS: ReadonlySet<string> = new Set([
@@ -90,12 +111,25 @@ function hasExactKeys(
   return true;
 }
 
+function assertValidRegex(pattern: string, flags: string, context: string): void {
+  try {
+    new RegExp(pattern, flags);
+  } catch {
+    throw new RulepackError(`expresión regular inválida en ${context}: ${pattern}`);
+  }
+}
+
 export function validateRulepack(input: unknown): RulepackV1 {
   requireRulepack(isPlainObject(input), "rulepack.v1 debe ser un objeto JSON");
-  requireRulepack(
-    hasExactKeys(input, TOP_KEYS),
-    "rulepack.v1 tiene campos faltantes o no permitidos",
-  );
+  for (const reqKey of REQUIRED_TOP_KEYS) {
+    requireRulepack(reqKey in input, `rulepack.v1 falta campo obligatorio: ${reqKey}`);
+  }
+  for (const key of Object.keys(input)) {
+    requireRulepack(
+      ALLOWED_TOP_KEYS.has(key),
+      `rulepack.v1 tiene campo no permitido: ${key}`,
+    );
+  }
   requireRulepack(
     input.schema_version === "rulepack.v1",
     "schema_version debe ser 'rulepack.v1'",
@@ -107,7 +141,7 @@ export function validateRulepack(input: unknown): RulepackV1 {
   requireRulepack(isNonEmptyString(input.label), "label vacío");
   requireRulepack(
     typeof input.status === "string" && VALID_STATUSES.has(input.status),
-    "status inválido (permitidos: provisional, confirmed, retired)",
+    "status inválido (permitidos: provisional, confirmed, confirmado_por_calidad, retired)",
   );
   requireRulepack(
     typeof input.synthetic === "boolean",
@@ -174,14 +208,40 @@ export function validateRulepack(input: unknown): RulepackV1 {
         isNonEmptyString(rawCheck.pattern),
         `pattern vacío en regla ${rawRule.rule_type}`,
       );
-      try {
-        new RegExp(rawCheck.pattern, rawCheck.kind === "forbidden_phrase" ? "i" : "");
-      } catch {
-        throw new RulepackError(
-          `expresión regular inválida en regla ${rawRule.rule_type}: ${rawCheck.pattern}`,
-        );
-      }
+      assertValidRegex(
+        rawCheck.pattern,
+        rawCheck.kind === "forbidden_phrase" ? "i" : "",
+        `regla ${rawRule.rule_type}`,
+      );
     }
+  }
+
+  if (input.closure_gate !== undefined) {
+    const gate = input.closure_gate;
+    requireRulepack(
+      isPlainObject(gate) && hasExactKeys(gate, CLOSURE_GATE_KEYS),
+      "closure_gate debe contener exactamente closed_pattern, required_patterns y message",
+    );
+    requireRulepack(
+      isNonEmptyString(gate.closed_pattern),
+      "closure_gate.closed_pattern vacío",
+    );
+    assertValidRegex(gate.closed_pattern, "", "closure_gate.closed_pattern");
+    requireRulepack(
+      Array.isArray(gate.required_patterns) && gate.required_patterns.length > 0,
+      "closure_gate.required_patterns debe ser una lista no vacía",
+    );
+    for (const pattern of gate.required_patterns) {
+      requireRulepack(
+        isNonEmptyString(pattern),
+        "patrón vacío en closure_gate.required_patterns",
+      );
+      assertValidRegex(pattern, "", "closure_gate.required_patterns");
+    }
+    requireRulepack(
+      isNonEmptyString(gate.message),
+      "closure_gate.message vacío",
+    );
   }
 
   return structuredClone(input) as RulepackV1;

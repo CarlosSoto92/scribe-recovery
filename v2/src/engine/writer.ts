@@ -1,5 +1,6 @@
 import type { LessonV3 } from "./lesson.ts";
 import { activeApprovedLessons } from "./lesson.ts";
+import type { RulepackV1 } from "./rulepack.ts";
 
 export interface NoteFact {
   text: string;
@@ -23,6 +24,12 @@ export interface DraftResult {
   text: string;
 }
 
+export interface WriteDraftOptions {
+  draftSeq?: number;
+  rulepack?: RulepackV1;
+  oneOffRuleTypes?: readonly string[];
+}
+
 export class NoteError extends Error {
   constructor(message: string) {
     super(message);
@@ -31,6 +38,12 @@ export class NoteError extends Error {
 }
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/;
+const CLOSED_LINE_RE = /^\s*Estado:\s*Cerrada\.?\s*$/i;
+const DEFAULT_EFFICACY_PATTERNS = [
+  /Validación de eficacia: [^\n]*(PPM|[Gg]ráfica de control|[Aa]nálisis de proceso)/,
+  /Fecha de validación: \d{4}-\d{2}-\d{2}/,
+];
+const OPEN_STATUS_LINE = "Estado: Abierta, en validación de eficacia.";
 
 export function validateNoteV2(input: unknown): NoteV2 {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
@@ -70,12 +83,28 @@ export function validateNoteV2(input: unknown): NoteV2 {
   return structuredClone(input) as NoteV2;
 }
 
+function hasEfficacyEvidence(text: string, rulepack?: RulepackV1): boolean {
+  if (rulepack?.closure_gate) {
+    return rulepack.closure_gate.required_patterns.every((pattern) =>
+      new RegExp(pattern).test(text),
+    );
+  }
+  return DEFAULT_EFFICACY_PATTERNS.every((re) => re.test(text));
+}
+
 export function writeDeterministicDraft(
   noteInput: NoteV2,
   lessonHistory: readonly LessonV3[],
-  draftSeq = 1,
+  draftSeqOrOptions: number | WriteDraftOptions = 1,
 ): DraftResult {
   const note = validateNoteV2(noteInput);
+  const options: WriteDraftOptions =
+    typeof draftSeqOrOptions === "number"
+      ? { draftSeq: draftSeqOrOptions }
+      : draftSeqOrOptions;
+
+  const draftSeq = options.draftSeq ?? 1;
+  const oneOff = new Set(options.oneOffRuleTypes ?? []);
   const approved = activeApprovedLessons(lessonHistory, note.doc_type);
 
   const approvedByRule = new Map<string, LessonV3>();
@@ -95,6 +124,26 @@ export function writeDeterministicDraft(
     if (matching) {
       lines.push(fact.text);
       applied.add(`${matching.lesson_id}@v${matching.version}`);
+    } else if (oneOff.has(fact.rule_type)) {
+      lines.push(fact.text);
+    }
+  }
+
+  let text = lines.join("\n");
+  const noteHasEvidence = hasEfficacyEvidence(text, options.rulepack);
+  const enforcesClosure =
+    Boolean(options.rulepack?.closure_gate) || note.doc_type === "rnc_calidad";
+
+  if (!noteHasEvidence) {
+    // Never write "Estado: Cerrada" without objective efficacy validation in the note.
+    const sanitized = text
+      .split("\n")
+      .filter((line) => !CLOSED_LINE_RE.test(line))
+      .join("\n");
+    text = sanitized;
+
+    if (enforcesClosure && !/^\s*Estado:/m.test(text)) {
+      text = `${text}\n${OPEN_STATUS_LINE}`;
     }
   }
 
@@ -104,6 +153,6 @@ export function writeDeterministicDraft(
     doc_type: note.doc_type,
     note_id: note.note_id,
     applied_lesson_ids: Array.from(applied).sort(),
-    text: lines.join("\n"),
+    text,
   };
 }

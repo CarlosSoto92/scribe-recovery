@@ -1,6 +1,8 @@
 import type { RulepackV1 } from "./rulepack.ts";
 import { validateRulepack } from "./rulepack.ts";
 
+export type ClosureStatus = "open" | "blocked" | "valid";
+
 export interface RuleCheckResult {
   rule_type: string;
   rule_ref: string;
@@ -13,6 +15,8 @@ export interface DocumentCheckReport {
   passed: number;
   total: number;
   results: RuleCheckResult[];
+  closure: ClosureStatus;
+  closure_message?: string;
 }
 
 export function checkTextAgainstRulepack(
@@ -54,10 +58,33 @@ export function checkTextAgainstRulepack(
     });
   }
 
-  return {
+  let closure: ClosureStatus = "open";
+  let closureMessage: string | undefined;
+
+  if (pack.closure_gate) {
+    const closedRe = new RegExp(pack.closure_gate.closed_pattern);
+    if (closedRe.test(text)) {
+      const missingEvidence = pack.closure_gate.required_patterns.some(
+        (pattern) => !new RegExp(pattern).test(text),
+      );
+      if (missingEvidence) {
+        closure = "blocked";
+        closureMessage = pack.closure_gate.message;
+      } else {
+        closure = "valid";
+      }
+    }
+  }
+
+  const report: DocumentCheckReport = {
     doc_type: pack.doc_type,
     passed,
     total: results.length,
     results,
+    closure,
   };
+  if (closureMessage !== undefined) {
+    report.closure_message = closureMessage;
+  }
+  return report;
 }

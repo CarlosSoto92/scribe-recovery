@@ -1,0 +1,24 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "RNC-2026-137",
+  "doc_type": "rnc_calidad",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte de No Conformidad — Vidrio Automotriz FICTICIA\nFolio: RNC-2026-137\nOrigen: Auditoría de proceso, celda de corte CNC-3\nDescripción: Borde de vidrio de puerta VP-415 (FICTICIO) fuera de dimensión por desgaste de muela sin ajuste de offset.\nDisposición: 310 piezas en cuarentena e inspeccionadas con escantillón.\nCausa raíz: Instrucción de ajuste en CNC correspondía a revisión anterior (Método: 5 Porqués).\nAcción correctiva: Actualizar instrucción de ajuste en piso y habilitar alarma de compensación por piezas.",
+      "rule_type": null
+    },
+    {
+      "text": "Documento vigente: IT-102 Rev. 11\nCopias obsoletas retiradas de piso: Sí",
+      "rule_type": "current_document_revision"
+    },
+    {
+      "text": "AMEF actualizado: AMEF-030 Rev. 03\nPlan de control actualizado: PC-030 Rev. 05",
+      "rule_type": "fmea_control_plan_updated"
+    },
+    {
+      "text": "Plan de reacción:\nParámetro controlado: Dimensión de corte\nLímite de control: 812.0 mm ± 0.5 mm\nAcción si sale de control: detener CNC-3, recalibrar offset y liberar primera pieza con Metrología (Responsable: técnico de CNC)",
+      "rule_type": "reaction_plan_parameters"
+    }
+  ]
+}

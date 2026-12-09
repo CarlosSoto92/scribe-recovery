@@ -1,0 +1,24 @@
+{
+  "schema_version": "note.v2",
+  "note_id": "RNC-2026-118",
+  "doc_type": "rnc_calidad",
+  "synthetic": true,
+  "facts": [
+    {
+      "text": "Reporte de No Conformidad — Vidrio Automotriz FICTICIA\nFolio: RNC-2026-118\nOrigen: Auditoría de proceso por capas (LPA), línea de laminado 2\nDescripción: La hoja de verificación del autoclave en piso es la Rev. 04; en sistema está la Rev. 05, que bajó el límite superior de temperatura. Se laminaron 36 parabrisas PX-200 (FICTICIO) por encima del nuevo límite.\nDisposición: 36 piezas en cuarentena y reinspeccionadas al 100 %.\nCausa raíz: El supervisor imprime formatos de más y, cuando cambia el formato, no retira los anteriores (Método: 5 Porqués).\nAcción correctiva: Calidad controla la impresión de formatos y recoge los anteriores en cada cambio de revisión.",
+      "rule_type": null
+    },
+    {
+      "text": "Documento vigente: HV-112 Rev. 05\nCopias obsoletas retiradas de piso: Sí",
+      "rule_type": "current_document_revision"
+    },
+    {
+      "text": "AMEF actualizado: AMEF-017 Rev. 07\nPlan de control actualizado: PC-017 Rev. 10",
+      "rule_type": "fmea_control_plan_updated"
+    },
+    {
+      "text": "Plan de reacción:\nParámetro controlado: Temperatura del autoclave\nLímite de control: 135 °C ± 3 °C\nAcción si sale de control: detener el ciclo, segregar la carga y avisar a Calidad (Responsable: supervisor de turno)",
+      "rule_type": "reaction_plan_parameters"
+    }
+  ]
+}
