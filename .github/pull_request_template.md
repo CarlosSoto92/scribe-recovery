@@ -5,7 +5,7 @@
 - EXACT_HEAD:
 - Qué hice:
 - Cómo probarlo:
-- Pruebas: resultado de `python3 -m unittest discover -s experiments` (línea base v2: 144 pasan, 1 falla conocida)
+- Pruebas: `node --test v2/test/` en verde y `python3 -m unittest discover -s experiments` sin fallas nuevas (línea base: 144 pasan, 1 falla conocida)
 - Qué falta / riesgos:
 - Tier: T1
 - Secretos en el diff: NO (solo referencias op://)

@@ -23,7 +23,7 @@ Scribe/Recovery llevado a un caso de Calidad en manufactura:
 
 `python3 -m unittest discover -s experiments`: 145 pruebas. Pasan 144 y falla 1 que ya fallaba antes de v2: `test_result_numbers_come_from_the_eval_json`. El README dice «El revisor L4 revisó» y el JSON de evaluación dice «Carlos revisó». No se corrige en v2, porque arreglarlo toca la demo pública o el registro de v1.
 
-Ninguna misión de v2 puede agregar fallas a esa línea base.
+Ninguna misión de v2 puede agregar fallas a esa línea base. Además, `node --test v2/test/` tiene que quedar en verde.
 
 ## Misiones
 
@@ -31,12 +31,12 @@ Ninguna misión de v2 puede agregar fallas a esa línea base.
 |---|---|---|---|---|---|
 | M0 | Gobernanza v2: equipo, decisiones, plantillas | Claude | Carlos | — | Línea base sin fallas nuevas |
 | M1 | Caso ISO: documento objetivo, 3 reglas y nota ficticia de ejemplo | Marisol + Carlos | Frank | — | `docs/v2/dominio/CASO.md` aprobado en el Issue |
-| M2 | Contrato: esquema `lesson.v3` y OpenAPI | Claude | Frank | M0 | `docs/v2/CONTRATO.md` y su prueba de esquema |
-| M3 | Motor `src/scribe_iso.py` y sus pruebas | Claude | Frank | M2; las reglas reales, de M1 | `python3 -m unittest discover -s experiments` |
-| M4 | API FastAPI y almacenamiento SQLite que solo agrega, con CORS | Devin | Frank | M2 | `python3 -m unittest discover -s api` |
-| M5 | Página `/review`: aprobar o rechazar con un clic | Devin | Marisol + Frank | M4 | Prueba de API y captura |
+| M2 | Contrato: esquema `lesson.v3` y OpenAPI | Claude | Frank | M0 | `v2/contract/openapi.json` y `node --test v2/test/engine/` |
+| M3 | Motor en TS `v2/src/engine/` y sus pruebas | Claude | Frank | M2; las reglas reales, de M1 | `node --test v2/test/engine/` |
+| M4 | Servidor HTTP en TS y SQLite que solo agrega (`node:sqlite`), con CORS | Devin | Frank | M2 | `node --test v2/test/server/` |
+| M5 | Página `/review`: aprobar o rechazar con un clic | Devin | Marisol + Frank | M4 | `node --test v2/test/server/` y captura |
 | M6 | Workflows de n8n: nota → borrador → aviso a Marisol | Fernando | Frank | M4 | Workflow exportado y curl de prueba |
-| M7 | Integración en LT-01: prueba de humo de punta a punta | Claude | Carlos | M3–M6 | Guion de curl en verde y servidor apagado al final |
+| M7 | Integración en LT-01: prueba de humo de punta a punta | Claude | Carlos | M3–M6 | `bash v2/scripts/smoke.sh` en verde y servidor apagado al final |
 | M8 | Guion del demo de 3 min y ensayo | Carlos + Marisol | Equipo | M7 | Ensayo cronometrado |
 
 ```mermaid
@@ -50,12 +50,34 @@ flowchart LR
 
 M1 corre en paralelo desde el inicio. M3 no implementa reglas de dominio hasta que M1 se cierre: mientras tanto usa reglas de relleno, marcadas como tales.
 
-## Cómo se arma la API
+## Stack v2: TypeScript en local (decisión 20)
 
-- **Contrato primero (M2).** Así Devin, Fernando y Claude trabajan en paralelo contra lo mismo.
-- **El motor nuevo vive al lado del de v1.** `src/scribe_iso.py` reusa `src/scribe_editorial.py` (compuerta, ids estables, JSON estricto), igual que `src/scribe_b2b.py`, y no lo modifica.
-- **La API vive en `api/`**, con sus propias dependencias (`api/requirements.txt`) y pruebas (`api/tests/`). Así las pruebas de `experiments/` siguen corriendo sin dependencias.
-- **La base de datos vive fuera del repo**, igual que la de `experiments/webapp.py`.
+- **TypeScript en Node 26.** Node ejecuta `.ts` directo, sin compilar. Solo se usan módulos integrados: `node:http`, `node:sqlite`, `node:test` y `node:crypto`. No hay `npm install` ni `node_modules`.
+- **Corre en local en LT-01.** El servidor escucha en `127.0.0.1` por defecto. Abrirlo a la red del evento o a internet es T2 y necesita el ok de Carlos.
+- **El código Python de v1 no se toca.** `src/` y `experiments/` quedan como registro, y sus pruebas siguen siendo la línea base.
+- **El motor se porta a TS** a partir de las ideas de `src/scribe_b2b.py` y `src/scribe_editorial.py`: compuerta humana, ids estables, JSON estricto, historial que solo se agrega y transiciones validadas.
+- **La base de datos vive fuera del repo**, por ejemplo en `~/.local/share/scribe-v2/v2.db`. Es SQLite y solo se agrega: triggers que bloquean `UPDATE` y `DELETE`, igual que el `Store` de `experiments/webapp.py`.
+- **Contrato primero (M2).** `v2/contract/openapi.json` se escribe a mano y el servidor lo publica, así Devin, Fernando y Claude trabajan contra lo mismo.
+
+### Estructura
+
+| Ruta | Qué va | Dueño |
+|---|---|---|
+| `v2/package.json` | Solo `"type": "module"`, `engines` y scripts. Sin dependencias | Claude |
+| `v2/contract/` | `openapi.json` y ejemplos JSON | Claude |
+| `v2/src/engine/` | `lesson.v3`, compuerta, reglas, writer y checker | Claude |
+| `v2/src/server/` | Servidor HTTP, almacenamiento SQLite, rutas, CORS | Devin |
+| `v2/src/web/` | Página `/review` | Devin |
+| `v2/test/engine/`, `v2/test/server/` | Pruebas con `node:test` | El dueño de cada parte |
+| `v2/scripts/` | `smoke.sh` con curl | Claude |
+
+### Comandos
+
+```bash
+node --test v2/test/                                        # pruebas de v2
+node v2/src/server/main.ts --db ~/.local/share/scribe-v2/v2.db --port 8787
+python3 -m unittest discover -s experiments                 # línea base de v1
+```
 
 ## Lo que Carlos hace en GitHub
 

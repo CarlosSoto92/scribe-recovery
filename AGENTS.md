@@ -6,6 +6,7 @@ Este repo es el proyecto **Scribe/Recovery** del hackathon (9 nov 2026, CDMX) y 
 
 Si trabajas en v2, lee primero [`docs/v2/EQUIPO.md`](docs/v2/EQUIPO.md) y [`docs/v2/PLAN.md`](docs/v2/PLAN.md). En v2 cambian estas reglas (decisiones 16 a 19 de [`docs/DECISIONS.md`](docs/DECISIONS.md)):
 
+- **Stack:** TypeScript en Node 26, sin dependencias, todo dentro de `v2/` y en local en LT-01 (decisión 20).
 - **Quién escribe código:** Claude (en LT-01) y Devin (en PRs acotados). La regla de abajo, «Codex es el único ejecutor», queda para v1.
 - **Rama:** todo PR de v2 va contra `feat/v2-devfest-devin`. Ahí hacen merge Carlos o Frank. Solo Carlos lleva la rama a `main`.
 - **Coordinación:** Issues + Project, con la plantilla «Misión v2». El RELEASE lo emiten Carlos o Frank.

@@ -9,11 +9,11 @@ El plan del día y las misiones están en [PLAN.md](PLAN.md). Las decisiones de 
 | Asiento | GitHub | Qué le toca | Carpetas que le pertenecen | Entrega hoy | Su trabajo lo revisa |
 |---|---|---|---|---|---|
 | **Carlos** · Producto / L4 | @CarlosSoto92 | Alcance del MVP, criterios de aceptación, autorizaciones T2, merge a `main`, demo de 3 min | Todo. Dueño único de `docs/demo/` y `docs/corrige/` (demo pública v1) | Alcance, guion del demo, `L4_DECISION` cuando haga falta | — |
-| **Frank** · Dev / agentes | @Francisco-Frias | Arquitectura del backend e integraciones; redacta y delega misiones a Devin; revisa PRs; merge a la rama de integración | Revisión de `src/` y `api/` | Specs de las misiones de Devin y `REVIEW` de los PRs | Carlos |
+| **Frank** · Dev / agentes | @Francisco-Frias | Arquitectura del backend e integraciones; redacta y delega misiones a Devin; revisa PRs; merge a la rama de integración | Revisión de `v2/` | Specs de las misiones de Devin y `REVIEW` de los PRs | Carlos |
 | **Fernando** · n8n + Gemini | @5618440548 | Flujos visuales: entrada de notas, aviso de lecciones por aprobar; consume la API por HTTP/JSON | `docs/v2/n8n/` (workflows exportados y guía) | Workflow de n8n funcionando contra la API | Frank |
 | **Marisol** · Calidad / ISO | pendiente de acceso | Documento industrial objetivo, 3 reglas ISO típicas, trazabilidad de aprobación; **aprobadora humana** en el demo | `docs/v2/dominio/` | Caso ficticio y las 3 reglas; aprobar o rechazar lecciones en vivo | Carlos y Frank |
-| **Claude** · LT-01 | cuenta de laboratorio del nodo | Contrato (`lesson.v3` y OpenAPI), motor de reglas, integración y prueba de humo en LT-01 | `src/scribe_iso.py`, `experiments/test_iso_*.py`, `docs/v2/CONTRATO.md`, `docs/v2/*.md` de gobernanza | Contrato congelado, motor con pruebas, guion de curl | Frank |
-| **Devin** · PRs acotados | GitHub App de Devin | API, almacenamiento, página de aprobación, pruebas de la API | `api/**` | Un PR por misión, con su spec | Frank |
+| **Claude** · LT-01 | cuenta de laboratorio del nodo | Contrato (`lesson.v3` y OpenAPI), motor de reglas, integración y prueba de humo en LT-01 | `v2/contract/`, `v2/src/engine/`, `v2/test/engine/`, `v2/scripts/`, `v2/package.json`, `docs/v2/*.md` de gobernanza | Contrato congelado, motor con pruebas, guion de curl | Frank |
+| **Devin** · PRs acotados | GitHub App de Devin | Servidor HTTP, almacenamiento, página de aprobación, pruebas del servidor | `v2/src/server/`, `v2/src/web/`, `v2/test/server/` | Un PR por misión, con su spec | Frank |
 
 En pausa durante v2: Codex, CTO Sintético, Hack Ops, Cursor y Antigravity. Sus asientos de v1 siguen en [SQUAD.md](../SQUAD.md). Carlos puede reactivarlos con una fila nueva en `DECISIONS.md`.
 
@@ -21,7 +21,7 @@ En pausa durante v2: Codex, CTO Sintético, Hack Ops, Cursor y Antigravity. Sus 
 
 - `docs/demo/` y `docs/corrige/`: preservan la demo pública v1.0.0. Solo Carlos.
 - `experiments/results/eval_b2b.json` y `experiments/eval_b2b.py`: las pruebas regeneran `docs/corrige/index.html` a partir de ellos. Si cambian, cambia la demo pública.
-- `src/scribe_b2b.py` y `lesson.v2`: v2 se construye al lado, sin modificarlos.
+- El código Python de v1 (`src/`, `experiments/`): v2 se construye en TypeScript dentro de `v2/`, sin modificarlo (decisión 20).
 - Secretos, prompts internos, datos de clientes o documentos reales. El caso de Marisol entra al repo en versión ficticia, sin copiar texto de normas de pago.
 
 ## Cómo fluye una misión en v2
@@ -61,4 +61,6 @@ Las llaves viven en 1Password, como dice [AGENTS.md](../../AGENTS.md). Nunca van
 - Los servidores de prueba se cierran al terminar.
 - Nada de modelos locales.
 
-Devin trabaja en su propia nube y no ocupa memoria de LT-01.
+Devin trabaja en su propia nube y no ocupa memoria de LT-01. Su máquina necesita Node 26 para correr las pruebas.
+
+El stack de v2 es TypeScript en Node 26, sin dependencias, y corre en local (decisión 20; detalle en [PLAN.md](PLAN.md)). El servidor escucha en `127.0.0.1`. Si n8n corre en el mismo LT-01, no hace falta exponer nada. Abrirlo a la red del evento o a internet es T2.

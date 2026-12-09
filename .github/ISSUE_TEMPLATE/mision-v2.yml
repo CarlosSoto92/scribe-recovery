@@ -53,8 +53,8 @@ body:
       label: Archivos permitidos
       description: Carpetas o archivos que la misión puede tocar. Nunca docs/demo/, docs/corrige/ ni experiments/results/.
       placeholder: |
-        api/app.py
-        api/tests/**
+        v2/src/server/**
+        v2/test/server/**
     validations:
       required: true
   - type: input
@@ -62,7 +62,7 @@ body:
     attributes:
       label: Comando de verificación
       description: Lo que tiene que pasar antes del RETURN.
-      placeholder: python3 -m unittest discover -s experiments
+      placeholder: node --test v2/test/
     validations:
       required: true
   - type: input
