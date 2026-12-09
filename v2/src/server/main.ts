@@ -1,15 +1,25 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { createServer as createHttpServer } from "node:http";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkTextAgainstRulepack } from "../engine/checker.ts";
 import type { LessonState, LessonV3 } from "../engine/lesson.ts";
 import { LessonError, nowUtc } from "../engine/lesson.ts";
+import type { RulepackV1 } from "../engine/rulepack.ts";
+import { loadRulepacksFromDir } from "../engine/rulepack.ts";
+import { generateSkillMarkdown } from "../engine/skills.ts";
+import type { NoteV2 } from "../engine/writer.ts";
+import { NoteError, validateNoteV2, writeDeterministicDraft } from "../engine/writer.ts";
+import { interpretChatNoModel } from "./chat.ts";
 import { LessonStore, StoreError, defaultDbPath } from "./store.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OPENAPI_PATH = resolve(__dirname, "../../contract/openapi.json");
+const V2_ROOT = resolve(__dirname, "../..");
+const OPENAPI_PATH = resolve(V2_ROOT, "contract/openapi.json");
+const RULEPACKS_DIR = resolve(V2_ROOT, "rulepacks");
+const FIXTURES_DIR = resolve(V2_ROOT, "fixtures");
 const MAX_BODY_BYTES = 1024 * 1024;
 
 export interface ServerOptions {
@@ -17,6 +27,8 @@ export interface ServerOptions {
   port?: number;
   host?: string;
   allowedOrigins?: string[];
+  rulepacksDir?: string;
+  fixturesDir?: string;
 }
 
 export interface RunningServer {
@@ -158,11 +170,48 @@ export function eventsToCsv(events: readonly LessonV3[]): string {
   return `${lines.join("\n")}\n`;
 }
 
+function loadFixturesCatalog(fixturesDir: string): Map<string, Map<string, NoteV2>> {
+  const catalog = new Map<string, Map<string, NoteV2>>();
+  if (!existsSync(fixturesDir)) {
+    return catalog;
+  }
+  for (const docDir of readdirSync(fixturesDir).sort()) {
+    const fullDocDir = join(fixturesDir, docDir);
+    let files: string[];
+    try {
+      files = readdirSync(fullDocDir)
+        .filter((f) => f.endsWith(".json"))
+        .sort();
+    } catch {
+      continue;
+    }
+    const notesById = new Map<string, NoteV2>();
+    for (const file of files) {
+      const parsed = JSON.parse(readFileSync(join(fullDocDir, file), "utf8"));
+      const note = validateNoteV2(parsed);
+      notesById.set(note.note_id, note);
+    }
+    if (notesById.size > 0) {
+      catalog.set(docDir, notesById);
+    }
+  }
+  return catalog;
+}
+
 export function createAppServer(
   store: LessonStore,
   getAllowedOrigins: () => ReadonlySet<string>,
+  options: {
+    rulepacksDir?: string;
+    fixturesDir?: string;
+  } = {},
 ): Server {
   const openapiText = readFileSync(OPENAPI_PATH, "utf8");
+  const rulepacks: Map<string, RulepackV1> = loadRulepacksFromDir(
+    options.rulepacksDir ?? RULEPACKS_DIR,
+  );
+  const fixturesCatalog = loadFixturesCatalog(options.fixturesDir ?? FIXTURES_DIR);
+  let draftCounter = 0;
 
   return createHttpServer(async (req, res) => {
     let matchedOrigin: string | null = null;
@@ -245,6 +294,265 @@ export function createAppServer(
         return;
       }
 
+      if (pathname === "/v2/doc-types") {
+        if (method !== "GET") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa GET /v2/doc-types" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const docTypes = Array.from(rulepacks.values()).map((pack) => {
+          const fixtureIds = Array.from(
+            fixturesCatalog.get(pack.doc_type)?.keys() ?? [],
+          );
+          const storedNoteIds = store
+            .listNotes(pack.doc_type)
+            .map((n) => n.note_id);
+          const noteIds = Array.from(new Set([...fixtureIds, ...storedNoteIds]));
+          return {
+            doc_type: pack.doc_type,
+            label: pack.label,
+            status: pack.status,
+            rule_count: pack.rules.length,
+            has_closure_gate: Boolean(pack.closure_gate),
+            rules: pack.rules.map((r) => ({
+              rule_type: r.rule_type,
+              rule_ref: r.rule_ref,
+              description: r.description,
+            })),
+            note_ids: noteIds,
+          };
+        });
+        sendJson(res, 200, { doc_types: docTypes }, matchedOrigin);
+        return;
+      }
+
+      if (pathname === "/v2/notes") {
+        if (method !== "POST") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa POST /v2/notes" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const body = await readJsonBody(req);
+        const saved = store.saveNote(body);
+        if (!rulepacks.has(saved.doc_type)) {
+          throw new StoreError(
+            404,
+            "UNKNOWN_DOC_TYPE",
+            `No existe rulepack para doc_type: ${saved.doc_type}`,
+          );
+        }
+        sendJson(
+          res,
+          201,
+          { note_id: saved.note_id, doc_type: saved.doc_type, saved: true },
+          matchedOrigin,
+        );
+        return;
+      }
+
+      if (pathname === "/v2/drafts") {
+        if (method !== "POST") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa POST /v2/drafts" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const body = await readJsonBody(req);
+        let note: NoteV2 | null = null;
+
+        if (body.note !== undefined) {
+          try {
+            note = validateNoteV2(body.note);
+          } catch (err) {
+            if (err instanceof NoteError) {
+              throw new StoreError(400, "INVALID_NOTE", err.message);
+            }
+            throw err;
+          }
+        } else {
+          const docType = body.doc_type;
+          const noteId = body.note_id;
+          if (typeof docType !== "string" || typeof noteId !== "string") {
+            throw new StoreError(
+              400,
+              "INVALID_DRAFT_REQUEST",
+              "Envía { doc_type, note_id } o un objeto { note }",
+            );
+          }
+          note =
+            store.getNote(docType, noteId) ??
+            fixturesCatalog.get(docType)?.get(noteId) ??
+            null;
+          if (!note) {
+            throw new StoreError(
+              404,
+              "NOTE_NOT_FOUND",
+              `Nota no encontrada: ${docType}/${noteId}`,
+            );
+          }
+        }
+
+        const pack = rulepacks.get(note.doc_type);
+        if (!pack) {
+          throw new StoreError(
+            404,
+            "UNKNOWN_DOC_TYPE",
+            `No existe rulepack para doc_type: ${note.doc_type}`,
+          );
+        }
+
+        const oneOffRaw = body.one_off_rule_types;
+        let oneOffRuleTypes: string[] = [];
+        if (oneOffRaw !== undefined) {
+          if (
+            !Array.isArray(oneOffRaw) ||
+            !oneOffRaw.every((v) => typeof v === "string")
+          ) {
+            throw new StoreError(
+              400,
+              "INVALID_ONE_OFF_RULES",
+              "one_off_rule_types debe ser una lista de strings",
+            );
+          }
+          oneOffRuleTypes = oneOffRaw;
+        }
+
+        draftCounter += 1;
+        const events = store.listAllEvents();
+        const draft = writeDeterministicDraft(note, events, {
+          draftSeq: draftCounter,
+          rulepack: pack,
+          oneOffRuleTypes,
+        });
+        const check = checkTextAgainstRulepack(draft.text, pack);
+        sendJson(
+          res,
+          200,
+          {
+            ...draft,
+            one_off_rule_types: oneOffRuleTypes,
+            check,
+          },
+          matchedOrigin,
+        );
+        return;
+      }
+
+      if (pathname === "/v2/check") {
+        if (method !== "POST") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa POST /v2/check" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const body = await readJsonBody(req);
+        if (typeof body.doc_type !== "string" || typeof body.text !== "string") {
+          throw new StoreError(
+            400,
+            "INVALID_CHECK_REQUEST",
+            "POST /v2/check requiere doc_type y text",
+          );
+        }
+        const pack = rulepacks.get(body.doc_type);
+        if (!pack) {
+          throw new StoreError(
+            404,
+            "UNKNOWN_DOC_TYPE",
+            `No existe rulepack para doc_type: ${body.doc_type}`,
+          );
+        }
+        const report = checkTextAgainstRulepack(body.text, pack);
+        sendJson(res, 200, report, matchedOrigin);
+        return;
+      }
+
+      if (pathname === "/v2/chat") {
+        if (method !== "POST") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa POST /v2/chat" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const body = await readJsonBody(req);
+        if (
+          typeof body.doc_type !== "string" ||
+          typeof body.document_id !== "string" ||
+          typeof body.message !== "string"
+        ) {
+          throw new StoreError(
+            400,
+            "INVALID_CHAT_REQUEST",
+            "POST /v2/chat requiere doc_type, document_id y message",
+          );
+        }
+        const pack = rulepacks.get(body.doc_type);
+        if (!pack) {
+          throw new StoreError(
+            404,
+            "UNKNOWN_DOC_TYPE",
+            `No existe rulepack para doc_type: ${body.doc_type}`,
+          );
+        }
+
+        const interpreted = interpretChatNoModel(pack, {
+          document_id: body.document_id,
+          message: body.message,
+          rule_type:
+            typeof body.rule_type === "string" ? body.rule_type : undefined,
+        });
+
+        if (!interpreted.matched_rule || !interpreted.proposed_input) {
+          sendJson(
+            res,
+            200,
+            {
+              mode: interpreted.mode,
+              matched_rule_type: null,
+              matched_rule_ref: null,
+              reply: interpreted.reply,
+              proposed_lesson: null,
+              actions: [],
+              suggestions: interpreted.suggestions,
+            },
+            matchedOrigin,
+          );
+          return;
+        }
+
+        const proposedLesson = store.insertProposed(interpreted.proposed_input);
+        sendJson(
+          res,
+          200,
+          {
+            mode: interpreted.mode,
+            matched_rule_type: interpreted.matched_rule.rule_type,
+            matched_rule_ref: interpreted.matched_rule.rule_ref,
+            reply: interpreted.reply,
+            proposed_lesson: proposedLesson,
+            actions: ["approve", "only_this_document", "reject"],
+          },
+          matchedOrigin,
+        );
+        return;
+      }
+
       if (pathname === "/v2/feedback") {
         if (method !== "POST") {
           sendJson(
@@ -288,6 +596,64 @@ export function createAppServer(
         const state = url.searchParams.get("state") ?? undefined;
         const lessons = store.listLatestLessons({ doc_type: docType, state });
         sendJson(res, 200, { lessons }, matchedOrigin);
+        return;
+      }
+
+      if (pathname === "/v2/skills") {
+        if (method !== "GET") {
+          sendJson(
+            res,
+            405,
+            { error: "METHOD_NOT_ALLOWED", message: "Usa GET /v2/skills" },
+            matchedOrigin,
+          );
+          return;
+        }
+        const events = store.listAllEvents();
+        const skills = Array.from(rulepacks.values()).map((pack) => {
+          const generated = generateSkillMarkdown(pack.doc_type, events, pack);
+          return {
+            doc_type: generated.doc_type,
+            label: pack.label,
+            version: generated.version,
+            active_lesson_count: generated.lesson_ids.length,
+            lesson_ids: generated.lesson_ids,
+          };
+        });
+        sendJson(res, 200, { skills }, matchedOrigin);
+        return;
+      }
+
+      const skillMatch = pathname.match(/^\/v2\/skills\/([^/]+)$/);
+      if (skillMatch) {
+        if (method !== "GET") {
+          sendJson(
+            res,
+            405,
+            {
+              error: "METHOD_NOT_ALLOWED",
+              message: "Usa GET /v2/skills/{doc_type}",
+            },
+            matchedOrigin,
+          );
+          return;
+        }
+        const docType = decodeURIComponent(skillMatch[1]);
+        const pack = rulepacks.get(docType);
+        if (!pack) {
+          sendJson(
+            res,
+            404,
+            {
+              error: "UNKNOWN_DOC_TYPE",
+              message: `No existe rulepack para doc_type: ${docType}`,
+            },
+            matchedOrigin,
+          );
+          return;
+        }
+        const generated = generateSkillMarkdown(docType, store.listAllEvents(), pack);
+        sendJson(res, 200, generated, matchedOrigin);
         return;
       }
 
@@ -451,7 +817,10 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
   const store = new LessonStore(options.dbPath ?? defaultDbPath());
 
   const allowedOriginSet = new Set<string>();
-  const server = createAppServer(store, () => allowedOriginSet);
+  const server = createAppServer(store, () => allowedOriginSet, {
+    rulepacksDir: options.rulepacksDir,
+    fixturesDir: options.fixturesDir,
+  });
 
   await new Promise<void>((resolveReady, rejectReady) => {
     server.once("error", rejectReady);

@@ -17,6 +17,8 @@ import {
   transitionLesson,
   validateLesson,
 } from "../engine/lesson.ts";
+import type { NoteV2 } from "../engine/writer.ts";
+import { NoteError, validateNoteV2 } from "../engine/writer.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, "../../..");
@@ -94,6 +96,26 @@ export class LessonStore {
 
       CREATE TRIGGER IF NOT EXISTS lesson_events_no_delete
       BEFORE DELETE ON lesson_events
+      BEGIN
+        SELECT RAISE(ABORT, 'historial append-only: DELETE prohibido');
+      END;
+
+      CREATE TABLE IF NOT EXISTS note_events (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        note_id TEXT NOT NULL,
+        doc_type TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        UNIQUE(doc_type, note_id)
+      );
+
+      CREATE TRIGGER IF NOT EXISTS note_events_no_update
+      BEFORE UPDATE ON note_events
+      BEGIN
+        SELECT RAISE(ABORT, 'historial append-only: UPDATE prohibido');
+      END;
+
+      CREATE TRIGGER IF NOT EXISTS note_events_no_delete
+      BEFORE DELETE ON note_events
       BEGIN
         SELECT RAISE(ABORT, 'historial append-only: DELETE prohibido');
       END;
@@ -202,6 +224,62 @@ export class LessonStore {
       lessons = lessons.filter((l) => l.state === filters.state);
     }
     return lessons;
+  }
+
+  saveNote(noteInput: unknown): NoteV2 {
+    let valid: NoteV2;
+    try {
+      valid = validateNoteV2(noteInput);
+    } catch (err) {
+      if (err instanceof NoteError) {
+        throw new StoreError(400, "INVALID_NOTE", err.message);
+      }
+      throw err;
+    }
+    const stmt = this.db.prepare(`
+      INSERT INTO note_events (note_id, doc_type, payload)
+      VALUES (?, ?, ?)
+    `);
+    try {
+      stmt.run(valid.note_id, valid.doc_type, JSON.stringify(valid));
+    } catch (err) {
+      const msg = (err as Error).message;
+      if (msg.includes("UNIQUE constraint failed")) {
+        throw new StoreError(
+          409,
+          "NOTE_EXISTS",
+          `Ya existe la nota ${valid.note_id} para ${valid.doc_type}`,
+        );
+      }
+      throw err;
+    }
+    return valid;
+  }
+
+  getNote(docType: string, noteId: string): NoteV2 | null {
+    const stmt = this.db.prepare(`
+      SELECT payload FROM note_events
+      WHERE doc_type = ? AND note_id = ?
+      ORDER BY seq DESC
+      LIMIT 1
+    `);
+    const row = stmt.get(docType, noteId) as { payload: string } | undefined;
+    if (!row) {
+      return null;
+    }
+    return validateNoteV2(JSON.parse(row.payload));
+  }
+
+  listNotes(docType?: string): NoteV2[] {
+    const stmt = docType
+      ? this.db.prepare(
+          "SELECT payload FROM note_events WHERE doc_type = ? ORDER BY seq ASC",
+        )
+      : this.db.prepare("SELECT payload FROM note_events ORDER BY seq ASC");
+    const rows = (docType ? stmt.all(docType) : stmt.all()) as Array<{
+      payload: string;
+    }>;
+    return rows.map((row) => validateNoteV2(JSON.parse(row.payload)));
   }
 
   close(): void {
