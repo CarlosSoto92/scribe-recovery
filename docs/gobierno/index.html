@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobierno Scribe v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a control panel the team reads before acting, dense and calm
+   IDEA a metro map of the route to the demo: each mission is a station, each owner a line
+   PICTURE the network map: blue Devin trunk, green Marisol domain line, amber n8n branch, red Carlos line, all meeting at Demo
+   COLOUR white / night #0e1116, line colours red blue amber green, black ink
+   TYPE Figtree 800 for titles and station codes, Figtree for text
+   LAYOUT title and figures, the map, who waits on whom, next moves, missions, decisions, changes, team, rules, templates */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b626b,#9aa3ad);--rule:light-dark(#e3e6ea,#262b33);--soft:light-dark(#f4f6f8,#161a21);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#4d8bff);--amber:#ffb400;--green:light-dark(#00a05a,#25c47c);--st:light-dark(#fff,#0e1116);--warnbg:light-dark(#fff4d6,#2a2210);--redbg:light-dark(#fde4e3,#3a1514)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;font-weight:800;margin:0 0 8px}
+.lede{font-size:18px;max-width:62ch;margin:0}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.figs div{background:var(--bg);padding:12px 14px}
+.figs b{display:block;font-weight:800;font-size:clamp(28px,3vw,36px);line-height:1}
+.figs span{font-size:14px;color:var(--mute)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:10px}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.live.on i{background:var(--green)}
+.live.off i{background:var(--amber)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--soft)}
+nav.scroll a:hover{background:var(--rule)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.map{background:var(--soft)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--soft);stroke-width:4px;font-family:Figtree,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.ln{width:26px;height:6px;border-radius:3px;display:inline-block}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:3px solid var(--ink);background:var(--st)}
+.dot.curso{background:var(--ink)}.dot.rev{border-width:5px}.dot.cor{border-color:var(--red)}.dot.ok{background:var(--green);border-color:var(--green)}
+@keyframes pulse{0%{r:9;opacity:.7}100%{r:22;opacity:0}}
+.pulse{animation:pulse 1.8s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.waits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.wt{border:1px solid var(--rule);border-left:6px solid var(--k,var(--ink));padding:14px 16px;border-radius:4px}
+.wt b{font-weight:800}
+.wt .by{font-size:14px;color:var(--mute);margin:2px 0 8px}
+.wt ul{margin:0;padding-left:18px}
+.wt li{margin:3px 0}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px}
+.mv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--rule)}
+.mv i{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.mv b{font-weight:800}
+.mv p{margin:2px 0 0}
+.warn{background:var(--warnbg);padding:2px 6px;border-radius:4px}
+.late{display:inline-block;font-size:13px;font-weight:600;background:var(--warnbg);padding:1px 7px;border-radius:4px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,.copy:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+td code,li code,p code{font-size:13.5px;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{font-weight:800;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-curso{background:var(--ink);color:var(--bg)}
+.p-revision{border:2px solid var(--blue);color:var(--blue)}
+.p-correccion{background:var(--redbg);color:var(--red)}
+.p-espera{background:var(--soft);color:var(--mute)}
+.p-hecha,.p-vig{background:light-dark(#dff5ea,#123326);color:var(--green)}
+.p-prop{background:light-dark(#e6eeff,#14213d);color:var(--blue)}
+.p-abi{background:var(--redbg);color:var(--red)}
+.p-reemp{background:var(--soft);color:var(--mute);text-decoration:line-through}
+.who{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.who i{width:10px;height:10px;border-radius:50%}
+.note{display:block;color:var(--mute);font-size:14px}
+.when{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+ul.rl{margin:0;padding-left:20px}
+ul.rl li{margin:6px 0}
+ol.log{list-style:none;margin:0;padding:0}
+ol.log li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+ol.log time{color:var(--mute);font-size:14px;white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;gap:0;margin:8px 0 0;padding:0;list-style:none}
+.flow li{flex:1 1 150px;padding:12px 14px 12px 0;border-top:6px solid var(--blue);position:relative}
+.flow li::before{content:"";position:absolute;top:-11px;left:0;width:16px;height:16px;border-radius:50%;background:var(--st);border:4px solid var(--blue)}
+.flow b{display:block;font-weight:800}
+.flow span{font-size:14px;color:var(--mute)}
+pre{background:var(--soft);padding:14px;border-radius:6px;font-size:13.5px;margin:0;overflow-x:auto}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.tph{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.copy{font:600 14px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.scroll{overflow-x:auto}
+details{margin-top:24px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+footer ul{columns:2;column-gap:32px;padding-left:18px;margin:8px 0 0}
+.empty{color:var(--mute);margin:0}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}footer ul{columns:1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12.5px;white-space:normal}.stack td:empty{display:none}ol.log li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="in top">
+  <div>
+   <h1 id="tit">Gobierno de Scribe/Recovery v2</h1>
+   <p class="lede" id="lede"></p>
+  </div>
+  <div>
+   <div class="figs" id="figs"></div>
+   <p class="live" id="live"><i></i><span>Corte de GitHub Pages del 9 de diciembre de 2026.</span></p>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+ <a href="#ruta">Ruta</a><a href="#espera">Quién espera</a><a href="#ahora">Ahora</a><a href="#misiones">Misiones</a><a href="#decisiones">Decisiones</a><a href="#cambios">Cambios</a><a href="#equipo">Equipo</a><a href="#reglas">Reglas</a><a href="#plantillas">Plantillas</a>
+</nav>
+
+<section class="band map" id="ruta">
+ <div class="in">
+  <h2>Ruta al demo: todas las líneas llegan a la prueba de humo</h2>
+  <p class="sub">Cada estación es una misión y cada color, un dueño. Las bifurcaciones son trabajo que corre en paralelo. Toca una estación para abrir su Issue.</p>
+  <div class="fig" id="mapbox"><svg id="map" role="img" aria-label="Mapa de misiones de v2 en forma de metro"></svg></div>
+  <div class="legend">
+   <span><i class="ln" style="background:var(--blue)"></i>Devin, dirigido por Frank</span>
+   <span><i class="ln" style="background:var(--green)"></i>Marisol · dominio</span>
+   <span><i class="ln" style="background:var(--amber)"></i>Fernando · n8n</span>
+   <span><i class="ln" style="background:var(--red)"></i>Carlos · producto y demo</span>
+   <span><i class="dot curso"></i>En curso</span>
+   <span><i class="dot cor"></i>Corrección</span>
+   <span><i class="dot rev"></i>En revisión</span>
+   <span><i class="dot ok"></i>Hecha</span>
+   <span><i class="dot"></i>En espera</span>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="espera">
+ <div class="in">
+  <h2>Quién espera a quién</h2>
+  <p class="sub">Solo lo que ya se puede mover y detiene a otras misiones: decisiones abiertas primero, luego lo que más frena. Lo que todavía espera a otra cosa no sale aquí.</p>
+  <div class="waits" id="waits"></div>
+ </div>
+</section>
+
+<section class="band" id="ahora" style="background:var(--soft)">
+ <div class="in">
+  <h2>Ahora: el siguiente paso de cada quien</h2>
+  <p class="sub">Si tu nombre está aquí, esto es lo que desbloquea a los demás.</p>
+  <div class="moves" id="moves"></div>
+ </div>
+</section>
+
+<section class="band" id="misiones">
+ <div class="in">
+  <h2>Misiones de DevFest</h2>
+  <p class="sub">La rama de integración del hackathon llegó a <code>main</code> mediante el PR #48. Los códigos D corresponden a las sesiones de Devin. El código M identifica la misión del Issue.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por dueño"></div>
+  <div class="scroll"><table class="stack" id="mt">
+   <thead><tr><th>Misión</th><th>Qué entrega</th><th>Dueño</th><th>Revisa</th><th>Depende de</th><th>Cómo se verifica</th><th>Estado</th></tr></thead>
+   <tbody></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" id="decisiones" style="background:var(--soft)">
+ <div class="in two">
+  <div>
+   <h2>Abiertas: Carlos decide</h2>
+   <p class="sub">Con recomendación de Claude. Cada una dice qué misiones frena.</p>
+   <div class="scroll"><table class="stack" id="ot">
+    <thead><tr><th>#</th><th>Pregunta</th><th>Recomendación</th><th>Frena</th></tr></thead>
+    <tbody></tbody>
+   </table></div>
+  </div>
+  <div>
+   <h2>Registro de v2 en DECISIONS.md</h2>
+   <p class="sub">Las filas 16 a 20 pasan a «Vigente» si Carlos aprueba C6.</p>
+   <div class="scroll"><table class="stack" id="dt">
+    <thead><tr><th>#</th><th>Decisión</th><th>Estado</th></tr></thead>
+    <tbody></tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="cambios">
+ <div class="in">
+  <h2>Qué cambió</h2>
+  <p class="sub">Lo más reciente arriba, en hora de CDMX.</p>
+  <ol class="log" id="log"></ol>
+ </div>
+</section>
+
+<section class="band" id="equipo" style="background:var(--soft)">
+ <div class="in">
+  <h2>Equipo: una carpeta tiene un solo dueño</h2>
+  <p class="sub">El revisor nunca es quien escribió. Codex, CTO Sintético, Hack Ops, Cursor y Antigravity están en pausa durante v2.</p>
+  <div class="scroll"><table class="stack" id="tt">
+   <thead><tr><th>Asiento</th><th>GitHub</th><th>Qué le toca</th><th>Carpetas propias</th><th>Lo revisa</th></tr></thead>
+   <tbody></tbody>
+  </table></div>
+  <h3 style="margin-top:28px">Cómo fluye una misión</h3>
+  <ol class="flow">
+   <li><b>RELEASE</b><span>Carlos o Frank liberan la misión en el Issue</span></li>
+   <li><b>CLAIM</b><span>El dueño aparta rama y archivos</span></li>
+   <li><b>RETURN</b><span>PR contra la rama de integración, con la plantilla</span></li>
+   <li><b>REVIEW</b><span>Otra persona: PASS o CORRECCIÓN en el mismo PR</span></li>
+   <li><b>Merge</b><span>Carlos o Frank; a <code>main</code> solo Carlos, después del demo</span></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="reglas">
+ <div class="in two">
+  <div>
+   <h2>Necesita L4_DECISION de Carlos, acción por acción</h2>
+   <p class="sub">Un PASS en una revisión no autoriza nada de esta lista.</p>
+   <ul class="rl">
+    <li>Exponer la app a internet o a la red del evento: túnel, puerto público, dominio. Esto incluye la propuesta de servidor de LX-01.</li>
+    <li>Desplegar en cualquier servidor que no sea local.</li>
+    <li>Llamar a un modelo con llave, sea Gemini, OpenAI u otro (#43). Requiere un perímetro: proveedor, modelo, presupuesto y periodo.</li>
+    <li>Usar datos reales: documentos, clientes o personas.</li>
+    <li>Crear o ampliar vaults o service accounts de 1Password.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Siempre, sin excepción</h2>
+   <p class="sub">Si algo de esto se rompe: STOP, se reporta en el Issue y se espera.</p>
+   <ul class="rl">
+    <li>Los secretos viven solo en 1Password (<code>op run</code>, referencias <code>op://</code>). Nunca en el repo, en logs, en un n8n exportado ni en comentarios.</li>
+    <li>Solo datos ficticios, con empresas «FICTICIA» y correos <code>.example</code>. Nunca nombres de armadoras reales.</li>
+    <li>Nadie toca <code>docs/demo/</code>, <code>docs/corrige/</code> ni <code>experiments/results/</code>. Solo Carlos.</li>
+    <li>El código de v2 vive en <code>v2/</code>, con TypeScript en Node 26 y sin dependencias. El código Python de v1 no se modifica.</li>
+    <li>Ningún GET cambia estado. Aprobar una lección es siempre un POST explícito de una persona.</li>
+    <li>En LT-01: un agente a la vez, sin modelos locales, y el servidor de prueba se cierra al terminar.</li>
+    <li>Nada de push directo a <code>main</code>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plantillas" style="background:var(--soft)">
+ <div class="in">
+  <h2>Plantillas para copiar al Issue</h2>
+  <p class="sub">Formato de <code>docs/SQUAD_PROTOCOL.md</code>, secciones 7 y 8.</p>
+  <div class="tpl">
+   <div><div class="tph"><h3>RETURN</h3><button class="copy" data-t="t1">Copiar</button></div>
+<pre id="t1">RETURN
+PR:
+EXACT_HEAD:
+QUÉ HICE:
+CÓMO PROBARLO:
+QUÉ FALTA / RIESGOS:</pre></div>
+   <div><div class="tph"><h3>L4_DECISION · perímetro T2</h3><button class="copy" data-t="t2">Copiar</button></div>
+<pre id="t2">L4_DECISION · PERÍMETRO T2
+PROVEEDOR:      (p. ej. OpenAI)
+MODELOS:        (p. ej. los que fije el RELEASE)
+PRESUPUESTO:    (tope en USD)
+PERIODO:        (p. ej. 2026-12-09 12:00–17:00 CDMX)
+SECRETO:        op://&lt;vault&gt;/&lt;item&gt;/&lt;campo&gt; (1Password)
+FUERA DE ALCANCE: deploy, túneles, otros proveedores, datos reales</pre></div>
+  </div>
+  <details>
+   <summary>Cómo se actualiza este tablero</summary>
+   <p>GitHub Pages muestra un corte fechado de la versión publicada. Las actualizaciones de esta edición viajan por pull request. El tablero original conserva su propia base de datos.</p>
+   <p><a href="https://claude.ai/artifact/5xJZQmxHv7WxFnWigF7ES5">Abrir el tablero original de Claude</a></p>
+  </details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <p><a href="../">Portada de Scribe/Recovery</a> · <a href="https://github.com/CarlosSoto92/scribe-recovery/releases/tag/v2.0.0">Release v2.0.0</a> · <a href="https://claude.ai/artifact/5xJZQmxHv7WxFnWigF7ES5">Tablero original de Claude</a></p>
+  <b>Fuentes en el repo</b>
+  <ul>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/blob/v2.0.0/docs/v2/EQUIPO.md">docs/v2/EQUIPO.md</a>: asientos y flujo</li>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/blob/v2.0.0/docs/v2/PLAN.md">docs/v2/PLAN.md</a>: misiones M0 a M9</li>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/pull/44">PR #44</a>: SPEC, misiones de Devin y decisiones 22 a 24</li>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/blob/v2.0.0/docs/DECISIONS.md">docs/DECISIONS.md</a>: registro de decisiones</li>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/blob/v2.0.0/AGENTS.md">AGENTS.md</a>: reglas de la casa</li>
+   <li><a href="https://github.com/CarlosSoto92/scribe-recovery/issues?q=is%3Aissue+is%3Aopen+label%3Av2">Issues abiertos de v2</a></li>
+  </ul>
+  <p>GitHub manda. Si esta página y un Issue o PR no coinciden, vale lo que diga GitHub.</p>
+ </div>
+</footer>
+
+<script type="application/json" id="foto">
+{
+  "meta": {
+    "estado": {
+      "titular": "Scribe/Recovery v2.0.0 ya está publicado",
+      "lede": "Mapa del trabajo de DevFest CDMX. El PR #48 llevó v2 a main. Este corte recoge la entrega técnica, las decisiones y los pendientes registrados al publicar la versión.",
+      "base_pruebas": "v2.0.0: 35 pruebas aprobadas y prueba de punta a punta en verde.",
+      "umbral_h": 12,
+      "act": "2026-12-09T23:59:43Z"
+    }
+  },
+  "misiones": {
+    "M1": {
+      "orden": 1,
+      "issue": 34,
+      "m": "M1",
+      "corto": "SPEC",
+      "entrega": "Descubrimiento + SPEC: documento del demo, 3 reglas y caso ficticio",
+      "duenos": [
+        "marisol",
+        "carlos"
+      ],
+      "revisa": "Carlos",
+      "depende": [],
+      "verifica": "SPEC aprobada en el PR #44",
+      "estado": "hecha",
+      "nota": "SPEC aprobada en el PR #44 e incluida en v2.0.0.",
+      "pr": 44,
+      "col": 0,
+      "lane": 0,
+      "linea": "green",
+      "desde": "2026-12-09T22:24:00Z",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "D1": {
+      "orden": 2,
+      "issue": 35,
+      "m": "M2",
+      "corto": "Base y contrato",
+      "entrega": "Base, contrato lesson.v3, OpenAPI y ciclo de vida de lecciones",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Frank",
+      "depende": [],
+      "verifica": "node --test v2/test/engine/",
+      "estado": "hecha",
+      "nota": "Integrada mediante el PR #46 e incluida en v2.0.0.",
+      "col": 0,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "D2": {
+      "orden": 3,
+      "issue": 36,
+      "m": "M3",
+      "corto": "Motor y skills",
+      "entrega": "Motor: checker, writer y generador de SKILL.md",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Frank",
+      "depende": [
+        "D1"
+      ],
+      "verifica": "node --test v2/test/engine/",
+      "estado": "hecha",
+      "nota": "Merge en el PR #46.",
+      "col": 1,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "D3": {
+      "orden": 4,
+      "issue": 37,
+      "m": "M4",
+      "corto": "Servidor + SQLite",
+      "entrega": "Servidor HTTP y SQLite que solo agrega",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Frank",
+      "depende": [
+        "D1"
+      ],
+      "verifica": "node --test v2/test/server/",
+      "estado": "hecha",
+      "nota": "Merge en el PR #46, con las protecciones 403, 415 y 405 y la hora puesta por el servidor.",
+      "col": 1,
+      "lane": 2,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "D4": {
+      "orden": 5,
+      "issue": 0,
+      "m": "",
+      "corto": "Paquete RNC",
+      "entrega": "Paquete rnc_calidad.json, compuerta de cierre y fixtures",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Marisol + Frank",
+      "depende": [
+        "D2",
+        "M1"
+      ],
+      "sin_trazo": [],
+      "verifica": "Fixtures: 0 de 3 antes, 3 de 3 después, cierre bloqueado sin evidencia",
+      "estado": "hecha",
+      "nota": "Merge en el PR #46. rnc_calidad.json es idéntico, regla por regla, al que aprobó Marisol.",
+      "col": 2,
+      "lane": 0,
+      "linea": "green",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "M6": {
+      "orden": 6,
+      "issue": 39,
+      "m": "M6",
+      "corto": "n8n reclamo",
+      "entrega": "Flujo de n8n: formulario de reclamo → API /v2 → aviso a Marisol",
+      "duenos": [
+        "fernando"
+      ],
+      "revisa": "Frank",
+      "depende": [
+        "D3"
+      ],
+      "verifica": "Workflow exportado y curl de prueba",
+      "estado": "curso",
+      "nota": "Merge del PR #45 (22:27): funciona contra el servidor real. Faltan 4 ajustes en un PR pequeño: revisión a 2 dígitos («Rev 5» hace fallar la regla), «Marisol» en vez de «Elena», pinned data al día y descripción. Después, probarlo en la MacBook de Frank.",
+      "pr": 45,
+      "col": 2,
+      "lane": 3,
+      "linea": "amber",
+      "desde": "2026-12-09T22:27:00Z",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "D5": {
+      "orden": 7,
+      "issue": 37,
+      "m": "M4",
+      "corto": "Chat sin modelo",
+      "entrega": "Chat sin modelo y endpoints restantes de /v2",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Frank",
+      "depende": [
+        "D2",
+        "D3"
+      ],
+      "curva_s": [
+        "D3"
+      ],
+      "verifica": "node --test v2/test/server/",
+      "estado": "hecha",
+      "nota": "Merge en el PR #46. El modo sin modelo queda como respaldo final del chat.",
+      "col": 3,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "D6": {
+      "orden": 8,
+      "issue": 38,
+      "m": "M5",
+      "corto": "Chat de Marisol",
+      "entrega": "Chat de Marisol: documento + chat, aprobar con POST, retirar skill",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Marisol + Frank",
+      "depende": [
+        "D5"
+      ],
+      "verifica": "Prueba de API y captura",
+      "estado": "hecha",
+      "nota": "Merge en el PR #46. Aprobadora por defecto: «Marisol»; la interfaz no usa innerHTML.",
+      "col": 4,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "M9": {
+      "orden": 9,
+      "issue": 42,
+      "m": "M9",
+      "corto": "Producto y pitch",
+      "entrega": "Producto y negocio: propuesta de valor, modelo y pitch",
+      "duenos": [
+        "carlos",
+        "claude"
+      ],
+      "revisa": "Equipo",
+      "depende": [
+        "M1"
+      ],
+      "sin_trazo": [
+        "M1"
+      ],
+      "verifica": "docs/v2/PRODUCTO.md aprobado",
+      "estado": "espera",
+      "nota": "Metáfora del pitch: «Rev. 5 en sistema, Rev. 4 en piso».",
+      "col": 4,
+      "lane": 0,
+      "linea": "red",
+      "desde": "2026-12-09T21:00:00Z",
+      "act": "2026-12-09T21:42:00Z"
+    },
+    "D7": {
+      "orden": 10,
+      "issue": 40,
+      "m": "M7",
+      "corto": "Prueba de humo",
+      "entrega": "Prueba de humo de punta a punta, en local",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Carlos",
+      "depende": [
+        "D4",
+        "D6",
+        "M6"
+      ],
+      "verifica": "bash v2/scripts/smoke.sh y servidor apagado",
+      "estado": "hecha",
+      "nota": "SMOKE PASS en 10 pasos: de 0/3 a 3/3 (también en el caso no visto RNC-2026-124), cierre bloqueado → válido y SKILL.md de v3 a v4.",
+      "arriba": true,
+      "col": 5,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T22:40:00Z",
+      "pr": 46
+    },
+    "M8": {
+      "orden": 11,
+      "issue": 41,
+      "m": "M8",
+      "corto": "Demo",
+      "entrega": "Guion del demo de 3 min y ensayo",
+      "duenos": [
+        "carlos",
+        "marisol"
+      ],
+      "revisa": "Equipo",
+      "depende": [
+        "D7",
+        "M9",
+        "C5"
+      ],
+      "verifica": "Ensayo cronometrado",
+      "estado": "curso",
+      "nota": "Guion en docs/v2/DEMO.md (borrador). Faltan el ensayo cronometrado con Marisol (meta 2:50), el video de respaldo de 60 s y la base demo.db limpia.",
+      "fin": true,
+      "col": 6,
+      "lane": 1,
+      "linea": "blue",
+      "desde": "2026-12-09T22:24:00Z",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "D8": {
+      "orden": 8.5,
+      "issue": 43,
+      "m": "",
+      "corto": "Adaptador de modelo",
+      "entrega": "Adaptador de modelo compatible con OpenAI para el chat, evaluación con 24 mensajes y pruebas sin red",
+      "duenos": [
+        "frank"
+      ],
+      "revisa": "Frank",
+      "depende": [
+        "D5"
+      ],
+      "verifica": "node --test v2/test/ y node v2/scripts/eval-chat.ts",
+      "estado": "hecha",
+      "nota": "Incluida en v2.0.0. El Issue #43 registra 23/24 con Inkling 2 Mini frente a 15/24 con palabras clave.",
+      "pr": 46,
+      "col": 4,
+      "lane": 2,
+      "linea": "blue",
+      "desde": "2026-12-09T22:26:00Z",
+      "act": "2026-12-09T23:59:43Z"
+    }
+  },
+  "pasos": {
+    "frank": {
+      "orden": 1,
+      "titulo": "Frank: verificar el equipo del demo",
+      "detalle": "Probar la versión publicada con el servidor local y ensayar el recorrido con Marisol.",
+      "aviso": "El PR #47 documenta LM Studio. El archivo de ejemplo del release todavía apunta a Ollama como respaldo.",
+      "act": "2026-12-09T22:55:00Z"
+    },
+    "carlos": {
+      "orden": 2,
+      "titulo": "Carlos: coordinar el ensayo y la entrega",
+      "detalle": "Confirmar el ensayo con el equipo y revisar los requisitos de entrega en Kaggle.",
+      "aviso": "El PR #48 ya quedó en main y v2.0.0 está publicado.",
+      "act": "2026-12-09T22:55:00Z"
+    },
+    "fernando": {
+      "orden": 3,
+      "titulo": "Fernando: PR pequeño con los 4 ajustes del flujo de n8n",
+      "detalle": "Revisión a 2 dígitos con padStart, «Marisol» como aprobadora, pinned data con «Vidrio Automotriz FICTICIA» y closure open, y la descripción del PR al día. Luego, importarlo y probarlo una vez en la MacBook de Frank.",
+      "aviso": "",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "marisol": {
+      "orden": 4,
+      "titulo": "Marisol: ensayar el demo en la laptop de Frank (unos 20 min)",
+      "detalle": "Prueba tus 6 frases de DEMO.md y cambia cualquier palabra que no dirías en piso. Después va el guion completo con cronómetro. El servidor solo escucha en la laptop: en persona, o por videollamada con Frank manejando.",
+      "aviso": "",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "claude": {
+      "orden": 5,
+      "titulo": "Claude: seguimiento de producto y documentación",
+      "detalle": "El Issue #43 contiene la evaluación documentada de NVIDIA NIM. Queda por desarrollar la propuesta de producto del Issue #42.",
+      "aviso": "",
+      "act": "2026-12-09T22:55:00Z"
+    }
+  },
+  "abiertas": {
+    "C3": {
+      "orden": 3,
+      "pregunta": "¿El chat del demo usa un modelo? (#43)",
+      "recomendacion": "Sin modelo para el demo; el modelo es opcional si sobra tiempo",
+      "estado": "decidida",
+      "resultado": "Con modelo (decisión 25): NIM, LM Studio de plan B y el modo sin modelo de respaldo",
+      "desde": "2026-12-09T19:36:00Z",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "C4": {
+      "orden": 4,
+      "pregunta": "¿Qué es indispensable para el demo?",
+      "recomendacion": "Chat + aprobar + skill + retirar. n8n es deseable, no indispensable",
+      "estado": "abierta",
+      "resultado": "",
+      "desde": "2026-12-09T20:58:00Z",
+      "act": "2026-12-09T21:42:00Z"
+    },
+    "C5": {
+      "orden": 5,
+      "pregunta": "Hora límite para el ensayo del demo",
+      "recomendacion": "Confirmar la hora del ensayo con el equipo.",
+      "estado": "abierta",
+      "resultado": "",
+      "desde": "2026-12-09T20:58:00Z",
+      "act": "2026-12-09T22:40:00Z"
+    },
+    "C6": {
+      "orden": 6,
+      "pregunta": "Decisiones 16 a 20: de «Propuesta» a «Vigente»",
+      "recomendacion": "Sí",
+      "estado": "abierta",
+      "resultado": "",
+      "desde": "2026-12-09T20:58:00Z",
+      "act": "2026-12-09T21:42:00Z"
+    },
+    "C7": {
+      "orden": 2,
+      "pregunta": "L4_DECISION de NVIDIA NIM en el #43 (perímetro T2)",
+      "recomendacion": "Publicar proveedor, modelo, presupuesto y periodo, con la llave en 1Password. Sin ella, nadie llama a NIM y el demo usa LM Studio o va sin modelo",
+      "estado": "decidida",
+      "resultado": "L4_DECISION publicada en el #43 (22:46): NIM gratuito, USD 0, hasta el 10 dic 23:59 CDMX",
+      "desde": "2026-12-09T22:12:00Z",
+      "act": "2026-12-09T22:55:00Z"
+    }
+  },
+  "decisiones": {
+    "16": {
+      "n": 16,
+      "texto": "Devin escribe el código de v2 dirigido por Frank; Claude hace producto y specs",
+      "estado": "prop",
+      "nota": ""
+    },
+    "17": {
+      "n": 17,
+      "texto": "Rama de integración feat/v2-devfest-devin; solo Carlos lleva a main",
+      "estado": "prop",
+      "nota": ""
+    },
+    "18": {
+      "n": 18,
+      "texto": "Coordinación en Issues + Project; una misión por Issue",
+      "estado": "prop",
+      "nota": ""
+    },
+    "19": {
+      "n": 19,
+      "texto": "Marisol, dueña del dominio y aprobadora; caso solo ficticio",
+      "estado": "prop",
+      "nota": ""
+    },
+    "20": {
+      "n": 20,
+      "texto": "Stack: TypeScript en Node 26, módulos integrados, sin node_modules, todo en v2/",
+      "estado": "prop",
+      "nota": ""
+    },
+    "21": {
+      "n": 21,
+      "texto": "Proveedor de modelo para el chat: pendiente de perímetro T2",
+      "estado": "reemp",
+      "nota": "Cerrada por la 25"
+    },
+    "22": {
+      "n": 22,
+      "texto": "Motor genérico + paquetes de reglas rulepack.v1 en JSON",
+      "estado": "vig",
+      "nota": ""
+    },
+    "23": {
+      "n": 23,
+      "texto": "Documento provisional del demo: reporte 8D",
+      "estado": "reemp",
+      "nota": "Reemplazada por la 24; el 8D queda como prueba técnica, fuera del demo"
+    },
+    "24": {
+      "n": 24,
+      "texto": "Documento del demo: reporte de no conformidad (rnc_calidad), 3 reglas y compuerta de cierre con evidencia de eficacia. El demo muestra solo el RNC",
+      "estado": "vig",
+      "nota": "Reglas aprobadas por Marisol, que aparece solo como «Marisol»"
+    },
+    "25": {
+      "n": 25,
+      "texto": "Chat con modelo mediante un adaptador compatible con OpenAI: NVIDIA NIM como principal, LM Studio en la laptop del demo como plan B y modo sin modelo como respaldo final. El modelo solo elige una regla",
+      "estado": "vig",
+      "nota": "Vigente desde la L4_DECISION del #43 (22:46). El PR #47, que cambia el plan B de Ollama a LM Studio, sigue abierto"
+    }
+  },
+  "cambios": {
+    "c20261209-2122": {
+      "t": "2026-12-09T21:22:00Z",
+      "texto": "Devin sube las ramas de D1, D2 y D3 de la Ola 1."
+    },
+    "c20261209-2123": {
+      "t": "2026-12-09T21:23:00Z",
+      "texto": "El PR #45 de n8n pasa de main a la rama de integración y agrega reclamo-8d.json."
+    },
+    "c20261209-2131": {
+      "t": "2026-12-09T21:31:00Z",
+      "texto": "Revisión de la Ola 1: D2 en 13 de 13 y D3 en 12 de 12. D3 necesita 2 correcciones antes del merge."
+    },
+    "c20261209-2139": {
+      "t": "2026-12-09T21:39:00Z",
+      "texto": "Decisión 24: el documento del demo es el RNC. La 23 (8D) queda reemplazada y el 8D se conserva como segundo paquete."
+    },
+    "c20261209-2145": {
+      "t": "2026-12-09T21:45:00Z",
+      "texto": "El tablero pasa a datos vivos: se actualiza dato por dato, sin republicar la página."
+    },
+    "c20261209-2135": {
+      "t": "2026-12-09T21:35:00Z",
+      "texto": "Devin corrige D3: CSRF (415, 403 y CORS estricto) y la hora de aprobación la pone el servidor."
+    },
+    "c20261209-2149": {
+      "t": "2026-12-09T21:49:00Z",
+      "texto": "Devin sube D4: paquete rnc_calidad, compuerta de cierre y fixtures del RNC."
+    },
+    "c20261209-2151": {
+      "t": "2026-12-09T21:51:00Z",
+      "texto": "Devin sube D5: chat sin modelo y API de notas, borradores, revisión y skills."
+    },
+    "c20261209-2153": {
+      "t": "2026-12-09T21:53:00Z",
+      "texto": "Fernando alinea el flujo de n8n con el contrato del RNC (a4b0a11)."
+    },
+    "c20261209-2154": {
+      "t": "2026-12-09T21:54:00Z",
+      "texto": "Marisol aprueba las reglas del RNC. El demo muestra solo el RNC y ella aparece solo como «Marisol». La corrección de D3 queda verificada: 15 de 15."
+    },
+    "c20261209-2155": {
+      "t": "2026-12-09T21:55:00Z",
+      "texto": "Devin sube D6: interfaz web del chat de Calidad."
+    },
+    "c20261209-2159": {
+      "t": "2026-12-09T21:59:00Z",
+      "texto": "Revisión de D1 a D6: el ciclo del demo funciona de punta a punta (29 de 29). El flujo de n8n también funciona contra el servidor real."
+    },
+    "c20261209-2207": {
+      "t": "2026-12-09T22:07:00Z",
+      "texto": "Devin ajusta D6: la aprobadora por defecto es «Marisol»."
+    },
+    "c20261209-2212": {
+      "t": "2026-12-09T22:12:00Z",
+      "texto": "Decisión 25: el chat usa modelo. NIM como principal, plan B local y sin modelo como respaldo. C3 queda decidida."
+    },
+    "c20261209-2214": {
+      "t": "2026-12-09T22:14:00Z",
+      "texto": "D7 en verde: SMOKE PASS en 10 pasos. Se asigna D8, el adaptador de modelo (#43)."
+    },
+    "c20261209-2224": {
+      "t": "2026-12-09T22:24:00Z",
+      "texto": "Merge del PR #44: SPEC, misiones de Devin, decisiones 22 a 25 y guion del demo."
+    },
+    "c20261209-2226": {
+      "t": "2026-12-09T22:26:00Z",
+      "texto": "Merge del PR #46: el código de D1 a D8 entra a la rama de integración."
+    },
+    "c20261209-2227": {
+      "t": "2026-12-09T22:27:00Z",
+      "texto": "Merge del PR #45: flujo de n8n del RNC."
+    },
+    "c20261209-2228": {
+      "t": "2026-12-09T22:28:00Z",
+      "texto": "PR #47: el plan B pasa de Ollama a LM Studio en la MacBook de Frank."
+    },
+    "c20261209-2230": {
+      "t": "2026-12-09T22:30:00Z",
+      "texto": "Verificado sobre la rama de integración: 35 de 35, SMOKE PASS y v1 en su línea base."
+    },
+    "c20261209-2235": {
+      "t": "2026-12-09T22:35:00Z",
+      "texto": "Rama fix/v2-env-lmstudio: .env.example apunta el respaldo a LM Studio. Todavía no tiene PR."
+    },
+    "c20261209-2246": {
+      "t": "2026-12-09T22:46:00Z",
+      "texto": "Carlos publica la L4_DECISION de NIM en el #43: endpoint gratuito, USD 0, hasta el 10 dic 23:59 CDMX, sin datos reales ni exponer nada a la red. C7 queda decidida y la decisión 25 pasa a vigente."
+    },
+    "main-v2": {
+      "t": "2026-12-09T23:56:27Z",
+      "texto": "El PR #48 integra v2 a main."
+    },
+    "release-v2": {
+      "t": "2026-12-09T23:59:43Z",
+      "texto": "Se publica v2.0.0 con 35 pruebas aprobadas y el recorrido de punta a punta verificado."
+    }
+  }
+}
+</script>
+<script>
+{
+const R='https://github.com/CarlosSoto92/scribe-recovery/';
+const C={blue:'var(--blue)',green:'var(--green)',amber:'var(--amber)',red:'var(--red)',ink:'var(--ink)'};
+const P={carlos:['Carlos','red'],frank:['Frank y Devin','blue'],marisol:['Marisol','green'],fernando:['Fernando','amber'],claude:['Claude','ink']};
+const ST={espera:['En espera','p-espera'],curso:['En curso','p-curso'],correccion:['Corrección','p-correccion'],revision:['En revisión','p-revision'],hecha:['Hecha','p-hecha']};
+const DS={prop:['Propuesta','p-prop'],abi:['Abierta','p-abi'],vig:['Vigente','p-vig'],reemp:['Reemplazada','p-reemp']};
+const ACT=new Set(['curso','correccion','revision']);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0;
+const col=k=>C[k]||C.ink;
+const pc=p=>col((P[p]||[])[1]);
+const pn=p=>(P[p]||[p])[0];
+const ms=t=>{const d=Date.parse(t);return Number.isFinite(d)?d:0};
+const ago=t=>{const d=ms(t);if(!d)return '';const m=Math.max(0,Math.round((ms(fotoT)-d)/60000));if(m<1)return 'hace un momento';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);if(h<48)return `hace ${h} h`;return `hace ${Math.round(h/24)} d`};
+const hrs=t=>{const d=ms(t);return d?(ms(fotoT)-d)/3600000:0};
+const cdmx=t=>{const d=ms(t);return d?new Date(d).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''};
+const arr=v=>Array.isArray(v)?v:[];
+
+const foto=JSON.parse(document.getElementById('foto').textContent);
+const fromObj=o=>Object.entries(o||{}).map(([id,d])=>({id,...d}));
+const S={meta:(foto.meta||{}).estado||{},mis:fromObj(foto.misiones),pasos:fromObj(foto.pasos),ab:fromObj(foto.abiertas),dec:fromObj(foto.decisiones),cam:fromObj(foto.cambios)};
+const fotoT=S.meta.act;
+
+/* ---------- derived ---------- */
+const byId=()=>Object.fromEntries(S.mis.map(m=>[m.id,m]));
+const isOpenDep=(d,B,A)=>B[d]?B[d].estado!=='hecha':A[d]?A[d].estado!=='decidida':false;
+const blockers=()=>{
+ const B=byId(),A=Object.fromEntries(S.ab.map(a=>[a.id,a])),W={};
+ for(const m of S.mis){if(m.estado==='hecha')continue;for(const d of arr(m.depende))if(isOpenDep(d,B,A))(W[d]=W[d]||[]).push(m)}
+ return Object.entries(W).map(([id,ws])=>({id,ws,m:B[id],a:A[id]})).sort((x,y)=>y.ws.length-x.ws.length||String(x.id).localeCompare(y.id));
+};
+const stale=m=>ACT.has(m.estado)&&hrs(m.desde)>(+S.meta.umbral_h||12);
+
+/* ---------- header ---------- */
+const renderTop=()=>{
+ if(S.meta.titular)document.getElementById('tit').textContent=S.meta.titular;
+ document.getElementById('lede').textContent=S.meta.lede||'';
+ const done=S.mis.filter(m=>m.estado==='hecha').length,inrev=S.mis.filter(m=>m.estado==='revision'||m.estado==='correccion').length;
+ const abiertas=S.ab.filter(a=>a.estado!=='decidida').length;
+ const A=new Set(S.ab.filter(a=>a.estado!=='decidida').map(a=>a.id));
+ const byC=S.mis.filter(m=>m.estado!=='hecha'&&arr(m.depende).some(d=>A.has(d))).length;
+ const st=S.mis.filter(stale).length;
+ const f=[[`${done} de ${S.mis.length}`,'misiones hechas'],[inrev,'en revisión o corrección'],[abiertas,`decisiones abiertas; frenan ${byC} misi${byC===1?'ón':'ones'}`],[st,`quietas más de ${+S.meta.umbral_h||12} h`]];
+ document.getElementById('figs').innerHTML=f.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+};
+const renderSnapshot=()=>{
+ const el=document.querySelector('#live span');
+ el.textContent=`Corte del ${cdmx(fotoT)} CDMX. ${S.meta.base_pruebas||''}`;
+};
+
+/* ---------- map ---------- */
+const svg=document.getElementById('map'),box=document.getElementById('mapbox');
+const draw=()=>{
+ const W=box.clientWidth,V=W<880,B=byId(),L=S.mis;
+ if(!L.length){svg.innerHTML='';return}
+ const cols=Math.max(...L.map(m=>+m.col||0))+1,lanes=Math.max(...L.map(m=>+m.lane||0))+1;
+ let pos;
+ if(!V){const H=360;box.style.height=H+'px';const mx=70,top=70,ls=Math.min(74,(H-140)/Math.max(1,lanes-1)),cs=(W-2*mx)/Math.max(1,cols-1);pos=s=>[mx+(+s.col||0)*cs,top+(+s.lane||0)*ls]}
+ else{const rh=64;box.style.height=(cols*rh+30)+'px';pos=s=>[24+(+s.lane||0)*30,30+(+s.col||0)*rh]}
+ const seg=(a,b,bend)=>{
+  const [x1,y1]=pos(a),[x2,y2]=pos(b),p1=V?y1:x1,p2=V?y2:x2,q1=V?x1:y1,q2=V?x2:y2;
+  const d=Math.abs(q2-q1),dp=p2-p1;
+  if(d===0||Math.abs(dp)<=d)return `M${x1} ${y1}L${x2} ${y2}`;
+  const sg=Math.sign(dp),k=bend==='s'?[p1+sg*d,q2]:[p2-sg*d,q1],[kx,ky]=V?[k[1],k[0]]:k;
+  return `M${x1} ${y1}L${kx} ${ky}L${x2} ${y2}`;
+ };
+ let o='';
+ for(const m of L)for(const d of arr(m.depende)){
+  const a=B[d];if(!a||arr(m.sin_trazo).includes(d))continue;
+  const k=a.linea!=='blue'?a.linea:m.linea;
+  o+=`<path d="${seg(a,m,arr(m.curva_s).includes(d)?'s':'e')}" fill="none" stroke="${col(k)}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+ }
+ for(const s of L){
+  const [x,y]=pos(s),r=s.fin?13:9,c=col(s.linea);
+  if(s.estado==='curso'||s.estado==='correccion')o+=`<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="${s.estado==='correccion'?C.red:c}"/>`;
+  const fill=s.estado==='curso'?'var(--ink)':s.estado==='hecha'?'var(--green)':'var(--st)';
+  const stroke=s.estado==='correccion'?'var(--red)':s.estado==='hecha'?'var(--green)':'var(--ink)';
+  const sw=s.estado==='revision'||s.estado==='correccion'?6:4;
+  const href=num(s.issue)?R+'issues/'+num(s.issue):num(s.pr)?R+'pull/'+num(s.pr):R+'pull/44';
+  o+=`<a href="${href}"><title>${esc(s.id)} · ${esc(s.corto)} · ${esc((ST[s.estado]||ST.espera)[0])}</title><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  if(s.fin)o+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/>`;
+  o+='</a>';
+  if(!V){
+   const tag=esc(s.id)+(num(s.issue)?' · #'+num(s.issue):''),above=(+s.lane||0)===0||s.arriba;
+   o+=`<text x="${x}" y="${above?y-34:y+30}" text-anchor="middle" font-weight="800" font-size="14" fill="var(--ink)">${tag}</text><text x="${x}" y="${above?y-16:y+48}" text-anchor="middle" font-size="14" fill="var(--ink)">${esc(s.corto)}</text>`;
+  }
+ }
+ if(V){
+  const lx=24+(lanes-1)*30+34;
+  for(let c=0;c<cols;c++){
+   const row=L.filter(s=>(+s.col||0)===c),y=30+c*64,n=row.length;
+   row.forEach((s,i)=>{const yy=y+(i-(n-1)/2)*20+5;o+=`<circle cx="${lx}" cy="${yy-5}" r="5" fill="${col(s.linea)}"/><text x="${lx+12}" y="${yy}" font-size="14" fill="var(--ink)"><tspan font-weight="800">${esc(s.id)}</tspan> ${esc(s.corto)}</text>`});
+  }
+ }
+ svg.innerHTML=o;
+};
+const mapRO=new ResizeObserver(draw);mapRO.observe(box);
+
+/* ---------- waits ---------- */
+const renderWaits=()=>{
+ const B=byId(),A=Object.fromEntries(S.ab.map(a=>[a.id,a]));
+ const ready=b=>b.a||!b.m||ACT.has(b.m.estado)||arr(b.m.depende).every(d=>!isOpenDep(d,B,A));
+ const bl=blockers().filter(ready).sort((x,y)=>(y.a?1:0)-(x.a?1:0)||y.ws.length-x.ws.length),el=document.getElementById('waits');
+ if(!bl.length){el.innerHTML='<p class="empty">Nadie espera a nadie en este momento.</p>';return}
+ el.innerHTML=bl.map(b=>{
+  let name,by,k,extra='';
+  if(b.m){name=`${b.m.id} · ${b.m.corto}`;by=`${arr(b.m.duenos).map(pn).join(' y ')} · ${(ST[b.m.estado]||ST.espera)[0].toLowerCase()}`;k=col(b.m.linea);if(stale(b.m))extra=` <span class="late">quieta ${ago(b.m.desde).replace('hace ','')}</span>`}
+  else if(b.a){name=`${b.id} · ${b.a.pregunta}`;by=`Decisión de Carlos · abierta ${ago(b.a.desde)}`;k=C.red}
+  else{name=b.id;by='';k=C.ink}
+  return `<div class="wt" style="--k:${k}"><b>${esc(name)}</b>${extra}<div class="by">${esc(by)}</div><ul>${b.ws.map(w=>`<li><b>${esc(w.id)}</b> ${esc(w.corto)} <span class="note" style="display:inline">· ${esc(arr(w.duenos).map(pn).join(' y '))}</span></li>`).join('')}</ul></div>`;
+ }).join('');
+};
+
+/* ---------- moves ---------- */
+const renderMoves=()=>{
+ const el=document.getElementById('moves'),L=[...S.pasos].sort((a,b)=>(+a.orden||99)-(+b.orden||99));
+ el.innerHTML=L.length?L.map(p=>`<div class="mv"><i style="background:${pc(p.id)}"></i><div><b>${esc(p.titulo)}</b><p>${p.aviso?`<span class="warn">${esc(p.aviso)}</span> `:''}${esc(p.detalle)}</p>${p.act?`<span class="when">Actualizado ${esc(ago(p.act))}</span>`:''}</div></div>`).join(''):'<p class="empty">Sin pasos registrados.</p>';
+};
+
+/* ---------- missions ---------- */
+const tb=document.querySelector('#mt tbody'),chips=document.getElementById('chips');
+let cur='todos';try{cur=localStorage.getItem('gob-v2-f')||'todos'}catch(e){}
+const renderMis=()=>{
+ const B=byId(),A=Object.fromEntries(S.ab.map(a=>[a.id,a]));
+ const L=[...S.mis].sort((a,b)=>(+a.orden||99)-(+b.orden||99)).filter(m=>cur==='todos'||arr(m.duenos).includes(cur));
+ tb.innerHTML=L.length?L.map(m=>{
+  const link=(num(m.issue)?`<a href="${R}issues/${num(m.issue)}">#${num(m.issue)}</a>`:'sin Issue')+(m.m&&m.m!==m.id?` <span class="note" style="display:inline">(${esc(m.m)})</span>`:'')+(num(m.pr)?` · <a href="${R}pull/${num(m.pr)}">PR #${num(m.pr)}</a>`:'');
+  const who=arr(m.duenos).map(p=>`<span class="who"><i style="background:${pc(p)}"></i>${esc(p==='frank'?'Devin (Frank)':pn(p))}</span>`).join(' ');
+  const deps=arr(m.depende).map(d=>{const open=isOpenDep(d,B,A);return open?`<b>${esc(d)}</b>`:`<s>${esc(d)}</s>`}).join(', ')||'—';
+  const st=ST[m.estado]||ST.espera;
+  const when=m.desde&&ACT.has(m.estado)?`<span class="when">${stale(m)?`<span class="late">quieta ${esc(ago(m.desde).replace('hace ',''))}</span>`:`desde ${esc(ago(m.desde))}`}</span>`:'';
+  return `<tr><td><span class="code">${esc(m.id)}</span> ${link}</td><td>${esc(m.entrega)}${m.nota?`<span class="note">${esc(m.nota)}</span>`:''}</td><td>${who}</td><td>${esc(m.revisa)}</td><td>${deps}</td><td><code>${esc(m.verifica)}</code></td><td><span class="pill ${st[1]}">${st[0]}</span>${when}</td></tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">Nada para este filtro.</td></tr>';
+};
+const opts=[['todos','Todos']].concat(Object.entries(P).map(([k,v])=>[k,v[0]]));
+chips.innerHTML=opts.map(([k,v])=>`<button type="button" id="f-${k}" data-f="${k}" aria-pressed="false">${v}</button>`).join('');
+const setF=f=>{cur=opts.some(o=>o[0]===f)?f:'todos';for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.f===cur);renderMis();try{localStorage.setItem('gob-v2-f',cur)}catch(e){}};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setF(b.dataset.f)});
+
+/* ---------- decisions & log ---------- */
+const renderDec=()=>{
+ const W=Object.fromEntries(blockers().map(b=>[b.id,b.ws]));
+ const O=[...S.ab].filter(a=>a.estado!=='decidida').sort((a,b)=>(+a.orden||99)-(+b.orden||99));
+ document.querySelector('#ot tbody').innerHTML=O.length?O.map(a=>{const w=W[a.id]||[];return `<tr><td class="code">${esc(a.id)}</td><td>${esc(a.pregunta)}<span class="when">Abierta ${esc(ago(a.desde))}</span></td><td>${esc(a.recomendacion)}</td><td>${w.length?w.map(m=>`<b>${esc(m.id)}</b>`).join(', '):'<span class="note" style="display:inline">Ninguna misión directa</span>'}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">No hay decisiones abiertas.</td></tr>';
+ const D=[...S.dec].sort((a,b)=>(+a.n||+a.id||0)-(+b.n||+b.id||0));
+ document.querySelector('#dt tbody').innerHTML=D.map(d=>{const s=DS[d.estado]||DS.prop;return `<tr><td class="code">${esc(d.n??d.id)}</td><td>${esc(d.texto)}${d.nota?`<span class="note">${esc(d.nota)}</span>`:''}</td><td><span class="pill ${s[1]}">${s[0]}</span></td></tr>`}).join('');
+ const L=[...S.cam].sort((a,b)=>ms(b.t)-ms(a.t)).slice(0,30);
+ document.getElementById('log').innerHTML=L.length?L.map(c=>`<li><time datetime="${esc(c.t)}">${esc(cdmx(c.t))}</time><span>${esc(c.texto)}</span></li>`).join(''):'<li><span class="empty">Sin cambios registrados.</span></li>';
+};
+
+/* ---------- team (fixed) ---------- */
+const T=[
+ ['carlos','Carlos · Producto / L4','@CarlosSoto92','Alcance, criterios de aceptación, autorizaciones T2, merge a main y demo','Todo; único dueño de docs/demo/ y docs/corrige/','—'],
+ ['frank','Frank · dueño técnico','@Francisco-Frias','Lanza cada misión en Devin, revisa sus PRs y hace merge a la rama de integración','v2/, a través de Devin','Carlos'],
+ ['frank','Devin · PRs acotados','GitHub App de Devin (commits como «DataRuben», por confirmar)','Todo el código de v2: contrato, motor, servidor, chat, pruebas y prueba de humo','v2/**','Frank'],
+ ['marisol','Marisol · Calidad, aprobadora humana','@marsoll23-glitch','Reglas reales del RNC y caso ficticio; aprueba lecciones en vivo','docs/v2/dominio/','Carlos y Frank'],
+ ['fernando','Fernando · n8n','@5618440548','Formulario de reclamo → API /v2 → aviso a Marisol','docs/v2/n8n/','Frank'],
+ ['claude','Claude · producto y specs','cuenta del nodo LT-01','SPEC, specs de los Issues, revisión de cada PR contra la SPEC, producto y negocio. No escribe código de producto','docs/v2/*.md','Carlos']
+];
+document.querySelector('#tt tbody').innerHTML=T.map(t=>`<tr><td><span class="who"><i style="background:${pc(t[0])}"></i><b>${t[1]}</b></span></td><td>${t[2]}</td><td>${t[3]}</td><td><code>${t[4]}</code></td><td>${t[5]}</td></tr>`).join('');
+
+const renderAll=()=>{renderTop();renderSnapshot();draw();renderWaits();renderMoves();renderMis();renderDec()};
+setF(cur);renderAll();
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('.copy');if(!b)return;
+ const t=document.getElementById(b.dataset.t).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecciona y copia'}
+ setTimeout(()=>{b.textContent='Copiar'},1800);
+});
+}
+</script>
+</body>
+</html>

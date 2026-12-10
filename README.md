@@ -1,7 +1,9 @@
 # Scribe/Recovery
 
-> **Experimento terminado · nov 2026.** Este repo ya no recibe cambios de método ni corridas nuevas: queda como registro del experimento.
-> La historia en un cartel: [historia/](https://carlossoto92.github.io/scribe-recovery-openai/historia/) · Demo: [corrige/](https://carlossoto92.github.io/scribe-recovery-openai/corrige/) · Demo del hackathon: [demo/](https://carlossoto92.github.io/scribe-recovery-openai/demo/)  
+**DevFest CDMX · diciembre de 2026.** Scribe/Recovery v2 convierte las correcciones de Calidad en reglas aprobadas y reutilizables para reportes de no conformidad. [Release v2.0.0](https://github.com/CarlosSoto92/scribe-recovery/releases/tag/v2.0.0) · [Mapa de gobierno](https://carlossoto92.github.io/scribe-recovery/gobierno/) · [Guion del demo de v2](docs/v2/DEMO.md).
+
+> **Experimento v1 · noviembre de 2026.** Este repositorio conserva los resultados y las demos del experimento original.
+> La historia en un cartel: [historia/](https://carlossoto92.github.io/scribe-recovery/historia/) · Demo: [corrige/](https://carlossoto92.github.io/scribe-recovery/corrige/) · Demo del hackathon: [demo/](https://carlossoto92.github.io/scribe-recovery/demo/)<br>
 > Para leer a fondo: [nota del experimento](docs/NOTA_EXPERIMENTO.md) · [evaluación](docs/EVAL.md) · [límites](docs/LIMITATIONS.md) · [material para compartir y cómo citar](docs/COMPARTIR.md)
 
 Corrige una vez. La IA lo recuerda… si tú lo apruebas.

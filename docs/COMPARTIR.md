@@ -30,9 +30,9 @@ La empresa del caso, **Válvulas y Bombas Ejemplo del Bajío, S.A. de C.V.**, y 
 
 | Qué | Dónde |
 | --- | --- |
-| La historia, en un cartel (resumen visual para no expertos) | https://carlossoto92.github.io/scribe-recovery-openai/historia/ |
-| Demo «Corrige una vez» | https://carlossoto92.github.io/scribe-recovery-openai/corrige/ |
-| Demo del hackathon (domingo 9 de nov) | https://carlossoto92.github.io/scribe-recovery-openai/demo/ |
+| La historia, en un cartel (resumen visual para no expertos) | https://carlossoto92.github.io/scribe-recovery/historia/ |
+| Demo «Corrige una vez» | https://carlossoto92.github.io/scribe-recovery/corrige/ |
+| Demo del hackathon (domingo 9 de nov) | https://carlossoto92.github.io/scribe-recovery/demo/ |
 | Nota del experimento (resultados y límites) | [`NOTA_EXPERIMENTO.md`](NOTA_EXPERIMENTO.md) |
 | Evaluación completa | [`EVAL.md`](EVAL.md) |
 | Límites | [`LIMITATIONS.md`](LIMITATIONS.md) |
