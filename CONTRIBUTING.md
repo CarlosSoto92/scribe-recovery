@@ -1,26 +1,20 @@
 # Cómo contribuir
 
-El canal son los comentarios del [post de LinkedIn sobre este experimento](https://www.linkedin.com/feed/update/urn:li:activity:7534205241161060352/). Los Issues del repo están desactivados porque el experimento terminó y el repo queda como registro. Los comentarios son públicos: aplica lo de «Qué no envíes».
+Para reportar un problema o proponer una mejora de Scribe/Recovery v2, abre un [Issue en GitHub](https://github.com/CarlosSoto92/scribe-recovery/issues). Incluye el caso ficticio que usaste, el comando que corriste, el resultado esperado y el que observaste.
 
-## Qué nos sirve
+Para enviar un cambio, coordina primero el alcance en el Issue y sigue las [reglas del repositorio](AGENTS.md). La [especificación de v2](docs/v2/SPEC.md) y el [contrato HTTP](v2/contract/openapi.json) describen el comportamiento que debes conservar.
 
-Un hallazgo concreto sobre el caso, la lección, la evaluación, la demo o los límites. Si puedes, incluye el comando que corriste y el archivo que miraste.
+## Pruebas de v2
 
-Las cinco preguntas del README están en la sección [Para expertos](README.md#para-expertos).
-
-## Qué no envíes
-
-- Datos de clientes, documentos reales, correos, teléfonos o nombres de personas reales.
-- Llaves, tokens, contraseñas ni volcados de entorno.
-- Material interno de producto que este repo público no contiene: prompts privados, protocolos o datos de clientes.
-
-Si un ejemplo hace falta, invéntalo y márcalo como ficticio, con dominio `.example`.
-
-## Cómo correr las pruebas
+Desde la raíz del repositorio con Node.js 26:
 
 ```bash
-python3 -m unittest discover -s experiments
-python3 experiments/eval_b2b.py --writer stub
+node --test v2/test/
+bash v2/scripts/smoke.sh
 ```
 
-No hace falta red ni API key. No ejecutes `experiments/record_codex_runs.py` sin ser el operador y sin el ok correspondiente: ese script llama a Codex.
+Las pruebas usan datos ficticios y se ejecutan sin credenciales. Para comentarios sobre el experimento original, consulta la [retrospectiva de v1](docs/RETRO.md).
+
+## Datos en ejemplos
+
+Usa reportes y mensajes ficticios. Mantén fuera de Issues y PRs las credenciales, los documentos de clientes, los datos de contacto privados y los prompts internos.
