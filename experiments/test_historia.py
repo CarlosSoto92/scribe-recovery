@@ -283,13 +283,13 @@ class HistoriaTests(unittest.TestCase):
         self.assertEqual(labels, ['El problema real', 'Cómo lo desarmamos', 'El loop',
                                  'El experimento', 'Resultados', 'Lo que esto NO prueba',
                                  'Qué significa para un negocio como el tuyo', 'Pruébalo'])
-        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        readme = (ROOT / 'docs/archivo/README-v1.md').read_text(encoding='utf-8')
         heading = '## La historia, en un cartel'
         self.assertLess(readme.index('## En 30 segundos'), readme.index(heading))
         self.assertLess(readme.index(heading), readme.index('## Resultados'))
         section = readme.split(heading, 1)[1].split('## ', 1)[0].strip()
         self.assertEqual(len(section.splitlines()), 2)
-        self.assertIn('](docs/historia/index.html)', section)
+        self.assertIn('](../historia/index.html)', section)
         self.assertNotRegex(section, r'\d')
 
 
