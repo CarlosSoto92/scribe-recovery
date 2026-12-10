@@ -71,7 +71,7 @@ class DocsTests(unittest.TestCase):
                 self.assertTrue(resolved.exists(), f"{path.relative_to(ROOT)} → {target}")
 
     def test_result_numbers_come_from_the_eval_json(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "docs/archivo/README-v1.md").read_text(encoding="utf-8")
         section = readme.split("## Resultados", 1)[1].split("## ", 1)[0]
         raw = RESULTS.read_text(encoding="utf-8")
         report = json.loads(raw)
@@ -105,7 +105,7 @@ class DocsTests(unittest.TestCase):
     def test_docs_acknowledge_recorded_runs_and_their_limits(self):
         report = json.loads(RESULTS.read_text(encoding="utf-8"))
         recorded = report["codex_recorded"]
-        for name in ("README.md", "docs/EVAL.md", "docs/ARCHITECTURE.md", "docs/LIMITATIONS.md"):
+        for name in ("docs/archivo/README-v1.md", "docs/EVAL.md", "docs/ARCHITECTURE.md", "docs/LIMITATIONS.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
             for phrase in (recorded["source"], recorded["date_utc"], recorded["operator"], "regex"):
                 self.assertIn(phrase, text, name)
