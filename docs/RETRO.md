@@ -2,7 +2,7 @@
 
 **Evento:** RSI Hackathon · Kavak × OpenAI × Primero AI.  
 **Repo:** [CarlosSoto92/scribe-recovery-openai](https://github.com/CarlosSoto92/scribe-recovery-openai) (MIT, público).  
-**Demo:** [GitHub Pages](https://carlossoto92.github.io/scribe-recovery-openai/demo/).  
+**Demo:** [GitHub Pages](https://carlossoto92.github.io/scribe-recovery/demo/).<br>
 **Corte de esta nota:** cierre post-hackathon (issues/PRs documentales mergeados; UX restante en roadmap).
 
 ## 1. Qué buscábamos
