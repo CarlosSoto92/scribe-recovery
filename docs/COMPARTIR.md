@@ -64,7 +64,7 @@ El segundo comando reescribe `docs/EVAL.md` y el JSON de resultados en tu copia 
 
 ## Cómo citarlo
 
-> Soto Santis, C. (2026). *Scribe/Recovery · «Corrige una vez»: nota de laboratorio de un experimento de hackathon.* Repositorio de código abierto (MIT). https://github.com/CarlosSoto92/scribe-recovery-openai. Commit `c76a929`, 11 de noviembre de 2026.
+> Soto Santis, C. (2026). *Scribe/Recovery · «Corrige una vez»: nota de laboratorio de un experimento de hackathon.* Repositorio de código abierto (MIT). https://github.com/CarlosSoto92/scribe-recovery. Commit `c76a929`, 11 de noviembre de 2026.
 
 Las cifras no cambian desde el commit `7198164` (10 de noviembre); los commits posteriores solo agregan el cartel y documentación.
 
@@ -83,7 +83,7 @@ Lo más útil es una crítica concreta: un archivo, una línea, un ejemplo.
    - ¿Qué faltaría para que esto sirviera en una operación de verdad?
 3. No envíes datos de clientes, documentos reales, correos, teléfonos, llaves ni material interno. Detalle en [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-Los Issues del repo están desactivados: el experimento terminó y el repo queda como registro.
+El experimento terminó y el repo queda como registro. Si encuentras un error o un enlace roto, abre un [Issue](https://github.com/CarlosSoto92/scribe-recovery/issues).
 
 ## Origen
 

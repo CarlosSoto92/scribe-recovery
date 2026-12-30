@@ -2,6 +2,8 @@
 
 > Hackathon de Devin, DevFest 2026 CDMX, 9 dic 2026. Esta página dice quién es quién en v2 y qué le toca a cada quien. La v1 quedó congelada en el tag `v1.0.0-kavak-openai`. Su squad sigue documentado en [SQUAD.md](../SQUAD.md).
 
+> **Proyecto terminado.** Esta página describe cómo trabajó el equipo el día del evento. La rama `feat/v2-devfest-devin` entró a `main` con el PR #48 y se borró. Codex cubrió a Claude al final del día (decisión 26). Las reglas de hoy están en [AGENTS.md](../../AGENTS.md).
+
 Todo empieza con el descubrimiento: [DESCUBRIMIENTO.md](DESCUBRIMIENTO.md). El plan del día y las misiones están en [PLAN.md](PLAN.md). Las decisiones de v2 son las filas 16 a 20 de [DECISIONS.md](../DECISIONS.md).
 
 ## Asientos

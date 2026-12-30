@@ -12,7 +12,7 @@ Configura `LOCAL_API_BASE_URL`, cuyo valor predeterminado es `http://127.0.0.1:8
 
 El nodo `Generar borrador y check` tiene pinned data basado en el ANTES ficticio del folio `RNC-2026-118`: 0/3 y los tres resultados con `ok: false`. Para pasar a la respuesta DESPUÉS, sustituye el pin por el objeto de borrador del caso que tenga `check.passed: 3`, `check.total: 3` y las tres entradas de `check.results` con `ok: true`. En n8n abre el nodo y elige **Unpin data** cuando el servidor D5 esté disponible; vuelve a ejecutar el flujo para usar respuestas reales.
 
-La API y el servidor v2 se incorporan con la misión D5 de Devin. Hasta entonces, los `curl` siguientes describen el contrato y requieren que el servidor esté levantado.
+Los `curl` siguientes necesitan el servidor levantado con `node v2/src/server/main.ts`.
 
 ## Contrato y curl
 
