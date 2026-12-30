@@ -4,13 +4,13 @@
 
 Importa este JSON desde n8n. El formulario «Nueva no conformidad RNC (ficticia)» captura folio, origen, descripción, disposición y los campos de las tres reglas RNC. El flujo crea un `note.v2`, llama a `POST /v2/notes` y después a `POST /v2/drafts` con `{ "doc_type": "rnc_calidad", "note_id": "..." }`. La respuesta del draft ya incluye `check.passed`, `check.total`, `check.results` y, cuando aplica, `check.closure`.
 
-El resultado final lista los `rule_ref` con `ok: false`; si `closure` es `blocked`, añade que falta validar eficacia con evidencia objetiva. El enlace `http://127.0.0.1:8787/` abre el chat local y no aprueba nada. El correo es opcional y está desactivado. Aprobadora de ejemplo: Elena Vargas (FICTICIA).
+El resultado final lista los `rule_ref` con `ok: false`; si `closure` es `blocked`, añade que falta validar eficacia con evidencia objetiva. El enlace `http://127.0.0.1:8787/` abre el chat local y no aprueba nada. El correo es opcional y está desactivado. La aprobadora aparece únicamente como «Marisol».
 
-Configura `LOCAL_API_BASE_URL`, cuyo valor predeterminado es `http://127.0.0.1:8787`. Para habilitar el nodo de correo, configura una credencial SMTP en n8n y `N8N_NOTIFICATION_FROM` y `QUALITY_REVIEWER_EMAIL`; el valor de ejemplo del destinatario es `revisora@example.invalid`.
+Configura `LOCAL_API_BASE_URL`, cuyo valor predeterminado es `http://127.0.0.1:8787`. Las revisiones documentales se normalizan a dos dígitos: `Rev 5` se envía como `Rev. 05` para el documento, AMEF y plan de control. Para habilitar el nodo de correo, configura una credencial SMTP en n8n y `N8N_NOTIFICATION_FROM` y `QUALITY_REVIEWER_EMAIL`; el valor de ejemplo del destinatario es `revisora@example.invalid`.
 
 ### Datos fijados para la demo
 
-El nodo `Generar borrador y check` tiene pinned data basado en el ANTES ficticio del folio `RNC-2026-118`: 0/3 y los tres resultados con `ok: false`. Para pasar a la respuesta DESPUÉS, sustituye el pin por el objeto de borrador del caso que tenga `check.passed: 3`, `check.total: 3` y las tres entradas de `check.results` con `ok: true`. En n8n abre el nodo y elige **Unpin data** cuando el servidor D5 esté disponible; vuelve a ejecutar el flujo para usar respuestas reales.
+El nodo `Generar borrador y check` tiene pinned data basado en el ANTES ficticio del folio `RNC-2026-118`, de Vidrio Automotriz FICTICIA: 0/3, los tres resultados con `ok: false` y `closure: open`. Para pasar a la respuesta DESPUÉS, sustituye el pin por el objeto de borrador del caso que tenga `check.passed: 3`, `check.total: 3` y las tres entradas de `check.results` con `ok: true`. En n8n abre el nodo y elige **Unpin data** cuando el servidor D5 esté disponible; vuelve a ejecutar el flujo para usar respuestas reales.
 
 La API y el servidor v2 se incorporan con la misión D5 de Devin. Hasta entonces, los `curl` siguientes describen el contrato y requieren que el servidor esté levantado.
 
