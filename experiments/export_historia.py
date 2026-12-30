@@ -321,7 +321,7 @@ def build_html(report):
             sentence = f'<strong>{sentence}</strong>'
         type_changes.append(sentence)
     tf = next(v for v in t['by_type'] if v['doc_type'] == 'ficha_tecnica')
-    repo = 'https://github.com/CarlosSoto92/scribe-recovery-openai'
+    repo = 'https://github.com/CarlosSoto92/scribe-recovery'
 
     def diagram(svg, caption, label):
         return (f'<figure><div class="diagram-scroll" tabindex="0" role="region" '
@@ -421,7 +421,7 @@ def build_html(report):
 <p class="section-label">Pruébalo</p><h2 id="prueba-heading">Pruébalo tú en dos minutos.</h2>
 <p>Demo “Corrige una vez”, con cotizaciones ficticias. El repositorio tiene licencia MIT y explica cómo reproducirlo sin API key.</p>
 <div class="buttons">
-<a class="button primary" href="https://carlossoto92.github.io/scribe-recovery-openai/corrige/">Abrir la demo</a>
+<a class="button primary" href="https://carlossoto92.github.io/scribe-recovery/corrige/">Abrir la demo</a>
 <a class="button" href="{repo}/blob/main/docs/NOTA_EXPERIMENTO.md">Nota de laboratorio y límites</a>
 <a class="button" href="{repo}/blob/main/docs/EVAL.md">Evaluación completa</a>
 <a class="button" href="{repo}">Repositorio y reproducción</a>

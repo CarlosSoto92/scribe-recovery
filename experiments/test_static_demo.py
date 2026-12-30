@@ -35,7 +35,11 @@ class StaticDemoTests(unittest.TestCase):
     def test_legacy_demo_url_stays_byte_for_byte(self):
         self.assertEqual(LEGACY.read_bytes(), self.legacy_before)
         self.assertEqual((ROOT / "docs" / "index.html").read_bytes(), self.index_before)
-        self.assertIn('url=demo/', (ROOT / "docs" / "index.html").read_text(encoding="utf-8"))
+        # La portada de v2 sustituyó a la redirección a demo/ (PR #50): protege sus entradas.
+        portada = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        for destino in ("demo/", "corrige/", "historia/", "gobierno/"):
+            self.assertIn(f'href="{destino}"', portada)
+            self.assertTrue((ROOT / "docs" / destino / "index.html").is_file(), destino)
 
     def test_page_is_local_light_and_labeled(self):
         self.assertLess(len(self.page), 300 * 1024)
