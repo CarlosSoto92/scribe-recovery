@@ -4,7 +4,11 @@
 
 Scribe/Recovery v2 convierte correcciones de Calidad en reglas aprobadas y reutilizables para reportes de no conformidad en manufactura. Se desarrolló para DevFest CDMX en diciembre de 2026.
 
-[Release v2.0.0](https://github.com/CarlosSoto92/scribe-recovery/releases/tag/v2.0.0) · [Mapa del proyecto](https://carlossoto92.github.io/scribe-recovery/gobierno/) · [Guion del demo](docs/v2/DEMO.md) · [Licencia MIT](LICENSE)
+**Estado:** proyecto terminado. Queda como registro público del experimento, y solo recibe correcciones de enlaces o de errores.
+
+**[Prueba la idea en el navegador](https://carlossoto92.github.io/scribe-recovery/corrige/)**, sin instalar nada. Es la demo de la primera versión, con cotizaciones y otros documentos ficticios. El caso de Calidad de v2 se corre en local.
+
+[Releases](https://github.com/CarlosSoto92/scribe-recovery/releases) · [Mapa del proyecto](https://carlossoto92.github.io/scribe-recovery/gobierno/) · [Guion del demo](docs/v2/DEMO.md) · [Licencia MIT](LICENSE)
 
 ## Cómo funciona
 
@@ -30,6 +34,16 @@ bash v2/scripts/smoke.sh
 ```
 
 El [contrato HTTP](v2/contract/openapi.json), la [especificación](docs/v2/SPEC.md) y el [flujo de n8n](docs/v2/n8n/README.md) describen cómo conectar otros clientes. El motor determinista aplica las reglas aprobadas y exporta una skill versionada. El adaptador de modelos interpreta el lenguaje natural y propone una regla del paquete.
+
+## Límites
+
+- **Datos ficticios.** La empresa, los folios y las cifras de los reportes son inventados.
+- **El paso de 0 a 3 reglas prueba el mecanismo.** Con las reglas aprobadas, el motor las aplica siempre porque es determinista. No mide la calidad de un modelo ni un beneficio en una planta.
+- **El revisor automático busca patrones de texto.** Comprueba que la evidencia esté escrita, no que sea verdadera. Eso le toca a una persona.
+- **No es un sistema de producción.** No tiene cuentas de usuario: el nombre de quien aprueba se escribe en la pantalla. El servidor solo escucha en la propia computadora.
+- **No sustituye una auditoría** ni acredita el cumplimiento de una norma.
+
+Los límites del experimento original están en [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Agradecimientos
 

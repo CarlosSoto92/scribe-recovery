@@ -1,11 +1,11 @@
 ## RETURN
 
 - Issue: #
-- Base: `feat/v2-devfest-devin` (v2) · `main` solo Carlos
+- Base: `main` (solo Carlos fusiona)
 - EXACT_HEAD:
 - Qué hice:
 - Cómo probarlo:
-- Pruebas: `node --test v2/test/` en verde y `python3 -m unittest discover -s experiments` sin fallas nuevas (línea base: 144 pasan, 1 falla conocida)
+- Pruebas: `node --test v2/test/` en verde y `python3 -m unittest discover -s experiments` en verde (145 de 145)
 - Qué falta / riesgos:
 - Tier: T1
 - Secretos en el diff: NO (solo referencias op://)
